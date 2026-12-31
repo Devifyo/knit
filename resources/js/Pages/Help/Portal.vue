@@ -17,7 +17,7 @@ const submit = () => ask.post(`/help/${props.workspace.slug}/ask`, { preserveScr
 
 <template>
     <Head :title="`${workspace.name} Help`" />
-    <div class="min-h-[100dvh] bg-canvas">
+    <div class="intake min-h-[100dvh] bg-canvas">
         <div class="mx-auto max-w-2xl px-4 py-12">
             <div class="mb-8 flex items-center gap-2.5">
                 <span class="grid size-8 place-items-center rounded-lg text-sm font-bold text-white" :style="{ background: 'var(--brand)' }">{{ workspace.name[0] }}</span>
@@ -26,10 +26,10 @@ const submit = () => ask.post(`/help/${props.workspace.slug}/ask`, { preserveScr
 
             <!-- AI assistant -->
             <div class="rounded-2xl border border-hairline bg-surface p-6 shadow-e1">
-                <h1 class="text-lg font-semibold tracking-[-0.02em] text-ink">How can we help?</h1>
+                <h1 class="text-[28px] font-semibold tracking-[-0.04em] text-ink">How can we help?</h1>
                 <form class="mt-4 flex items-center gap-2" @submit.prevent="submit">
-                    <input v-model="ask.question" placeholder="Ask a question…" class="h-10 flex-1 rounded-[var(--radius-control)] bg-surface px-3 text-sm text-ink ring-1 ring-inset ring-hairline focus:outline-none focus:ring-2 focus:ring-[var(--brand)]" />
-                    <Button type="submit" :loading="ask.processing" @click="submit">Ask</Button>
+                    <input v-model="ask.question" placeholder="Ask a question…" class="h-10 min-w-0 flex-1 rounded-[var(--radius-control)] bg-surface px-3 text-sm text-ink ring-1 ring-inset ring-hairline focus:outline-none focus:ring-2 focus:ring-[var(--brand)]" />
+                    <Button type="submit" :loading="ask.processing">Ask</Button>
                 </form>
                 <div v-if="answer" class="mt-4 rounded-[var(--radius-card)] bg-sunken p-4 text-sm">
                     <p class="mb-1 text-xs font-medium text-muted">You asked: {{ question }}</p>

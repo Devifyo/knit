@@ -79,7 +79,7 @@ class ContactPageController extends Controller
                 'name' => 'Knit',
                 'legalName' => 'Knit by Devifyo',
                 'email' => 'thagyal11@gmail.com',
-                'website' => 'https://knit.devifyo.cloud',
+                'website' => 'https://knit.devifyo.com',
                 'hours' => 'Monday – Friday, 9:00 AM – 6:00 PM (IST)',
             ],
         ];

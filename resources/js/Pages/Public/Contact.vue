@@ -1,4 +1,5 @@
 <script setup>
+import KnitLogo from '@/Components/marketing/KnitLogo.vue';
 import { computed } from 'vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 
@@ -41,32 +42,31 @@ const field = 'w-full rounded-md border border-stone-300 bg-white px-3.5 py-2.5 
 <template>
     <Head title="Contact Knit — Request a Consultation" />
 
-    <div class="min-h-screen bg-[#faf9f7] font-sans text-stone-900 antialiased selection:bg-stone-900 selection:text-white">
+    <div class="min-h-screen public-site bg-[#fcfbf6] font-sans text-stone-900 antialiased selection:bg-stone-900 selection:text-white">
         <!-- Nav -->
         <header class="border-b border-stone-200/80">
             <div class="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-5 sm:px-8">
-                <a href="/contact" class="flex items-baseline gap-2.5">
-                    <span class="serif text-2xl font-semibold leading-none">Knit</span>
-                    <span class="hidden text-[11px] uppercase tracking-[0.2em] text-stone-400 sm:inline">{{ company.legalName }}</span>
+                <a href="/" class="flex items-center gap-3 text-[27px]">
+                    <KnitLogo />
+                    <span class="hidden text-[11px] uppercase tracking-[0.14em] text-stone-500 lg:inline">{{ company.legalName }}</span>
                 </a>
                 <nav class="hidden items-center gap-8 text-sm text-stone-500 md:flex">
                     <a href="#services" class="transition hover:text-stone-900">Services</a>
                     <a href="#how" class="transition hover:text-stone-900">Process</a>
                     <a href="#contact" class="transition hover:text-stone-900">Contact</a>
                 </nav>
-                <a href="#form" class="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-stone-700">Request a consultation</a>
+                <a href="#form" class="rounded-full bg-stone-900 px-3 py-3 text-xs sm:px-5 sm:text-sm font-medium text-white transition hover:bg-stone-700">Request a consultation</a>
             </div>
         </header>
 
         <!-- Hero + form (asymmetric, form above the fold) -->
-        <section class="relative">
-            <div class="pointer-events-none absolute inset-0 [background-image:radial-gradient(circle_at_1px_1px,rgba(0,0,0,0.05)_1px,transparent_0)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
+        <section class="consultation">
             <div class="relative mx-auto grid max-w-6xl gap-14 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
                 <!-- Copy -->
                 <div class="max-w-xl lg:pt-6">
                     <p class="eyebrow text-[12px] text-stone-500">Software development &amp; AI automation</p>
                     <h1 class="serif mt-5 text-[2.7rem] font-medium leading-[1.04] tracking-[-0.02em] text-stone-900 sm:text-6xl">
-                        Let's build your next<br class="hidden sm:block" /> software project.
+                        Let's build your next<br class="hidden sm:block" /> <em>software project.</em>
                     </h1>
                     <p class="mt-6 text-lg leading-relaxed text-stone-600">
                         We design and build custom web applications, SaaS platforms and AI automation — from
@@ -74,7 +74,7 @@ const field = 'w-full rounded-md border border-stone-300 bg-white px-3.5 py-2.5 
                         problem; we ship reliable, scalable software.
                     </p>
                     <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                        <a href="#form" class="rounded-md bg-stone-900 px-6 py-3 text-base font-medium text-white transition hover:bg-stone-700">Request a consultation</a>
+                        <a href="#form" class="rounded-full bg-stone-900 px-6 py-3 text-base font-medium text-white transition hover:bg-stone-700">Request a consultation</a>
                         <a href="#services" class="text-base font-medium text-stone-900 underline decoration-stone-300 decoration-1 underline-offset-[5px] transition hover:decoration-stone-900">See what we build</a>
                     </div>
                     <div class="mt-10 flex flex-wrap items-center gap-x-7 gap-y-2 border-t border-stone-200 pt-6 text-sm text-stone-500">
@@ -137,7 +137,7 @@ const field = 'w-full rounded-md border border-stone-300 bg-white px-3.5 py-2.5 
                                 </label>
                                 <p v-if="form.errors.sms_consent" class="-mt-1 text-xs font-medium text-red-600">{{ form.errors.sms_consent }}</p>
 
-                                <button type="submit" :disabled="form.processing" class="w-full rounded-md bg-stone-900 px-6 py-3 text-base font-medium text-white transition hover:bg-stone-700 disabled:opacity-60">
+                                <button type="submit" :disabled="form.processing" class="w-full rounded-full bg-stone-900 px-6 py-3 text-base font-medium text-white transition hover:bg-stone-700 disabled:opacity-60">
                                     {{ form.processing ? 'Submitting…' : 'Request a consultation' }}
                                 </button>
                                 <p class="text-center text-[12px] text-stone-400">
@@ -225,6 +225,6 @@ const field = 'w-full rounded-md border border-stone-300 bg-white px-3.5 py-2.5 
 </template>
 
 <style scoped>
-.serif { font-family: 'Fraunces', Georgia, 'Times New Roman', serif; font-optical-sizing: auto; }
+.serif { letter-spacing: -.035em; }
 .eyebrow { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace; text-transform: uppercase; letter-spacing: 0.2em; font-weight: 500; }
 </style>

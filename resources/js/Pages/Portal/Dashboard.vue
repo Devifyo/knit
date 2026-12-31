@@ -13,7 +13,7 @@ const statusColor = (s) => ({ open: 'info', pending: 'warning', resolved: 'posit
     <Head title="Portal" />
     <div class="space-y-6">
         <div>
-            <h1 class="text-xl font-semibold tracking-[-0.02em] text-ink">Hi {{ contact.name }}</h1>
+            <h1 class="text-3xl font-semibold tracking-[-0.04em] text-ink">Hi {{ contact.name }}</h1>
             <p class="mt-1 text-sm text-muted">Here's everything we're working on together<span v-if="contact.company"> at {{ contact.company }}</span>.</p>
         </div>
 
@@ -32,6 +32,7 @@ const statusColor = (s) => ({ open: 'info', pending: 'warning', resolved: 'posit
             </Card>
         </div>
 
+        <div class="grid gap-5" :class="{ 'lg:grid-cols-2': deals.length }">
         <Card title="Recent tickets">
             <template #actions><Link href="/portal/tickets" class="text-xs font-medium text-[var(--brand)] hover:underline">View all →</Link></template>
             <ul v-if="recentTickets.length" class="divide-y divide-hairline-soft">
@@ -57,5 +58,6 @@ const statusColor = (s) => ({ open: 'info', pending: 'warning', resolved: 'posit
                 </li>
             </ul>
         </Card>
+        </div>
     </div>
 </template>

@@ -15,7 +15,7 @@ const quoteColor = (s) => ({ accepted: 'positive', declined: 'critical', sent: '
     <div class="mx-auto max-w-2xl space-y-5">
         <Link href="/portal/deals" class="text-xs text-muted hover:text-ink">← All deals</Link>
 
-        <div class="flex items-start justify-between gap-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <h1 class="text-lg font-semibold tracking-[-0.02em] text-ink">{{ deal.name }}</h1>
                 <p class="text-sm text-muted"><span v-if="deal.stage">{{ deal.stage }} · </span><span class="nums">{{ deal.amount }}</span></p>

@@ -1,6 +1,8 @@
 <script setup>
-import { ref, watch } from 'vue';
-import { Head, router, useForm } from '@inertiajs/vue3';
+import ViewSwitch from '@/Components/ui/ViewSwitch.vue';
+import { PlusIcon, EnvelopeIcon } from '@heroicons/vue/24/outline';
+import { ref, watch, computed } from 'vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { watchDebounced } from '@vueuse/core';
 import { Button, Card, Input, DataTable, Tag, Modal, Avatar } from '@/Components/ui';
 import { usePermissions } from '@/Composables/usePermissions';
@@ -13,6 +15,11 @@ watchDebounced(search, (v) => router.get('/contacts', { search: v }, { preserveS
 // Keep the box in sync when arriving via a clean /contacts link (resets a stale query).
 watch(() => props.search, (v) => { if ((v ?? '') !== search.value) search.value = v ?? ''; });
 
+const grid = ref(true);
+const stage = ref('');
+const stages = computed(() => [...new Set(props.contacts.map(c => c.lifecycle_stage).filter(Boolean))]);
+const filtered = computed(() => props.contacts.filter(c => !stage.value || c.lifecycle_stage === stage.value));
+watch(stages, options => { if (!options.includes(stage.value)) stage.value = ''; });
 const open = ref(false);
 const form = useForm({ first_name: '', last_name: '', email: '', phone: '', job_title: '', company_id: '', custom_fields: {} });
 const submit = () => form.post('/contacts', { preserveScroll: true, onSuccess: () => { open.value = false; form.reset(); } });
@@ -29,19 +36,38 @@ const stageColor = (s) => ({ customer: 'positive', sql: 'info', mql: 'brand', le
 <template>
     <Head title="Contacts" />
     <div class="space-y-5">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-xl font-semibold tracking-[-0.02em] text-ink">Contacts</h1>
                 <p class="mt-1 text-sm text-muted">{{ contacts.length }} {{ contacts.length === 1 ? 'person' : 'people' }} in your workspace</p>
             </div>
-            <Button v-if="can('contacts.manage')" @click="open = true">New contact</Button>
+            <Button v-if="can('contacts.manage')" @click="open = true"><PlusIcon class="size-4"/>New contact</Button>
         </div>
 
-        <div class="max-w-xs">
-            <Input v-model="search" placeholder="Search name or email…" />
+        <div class="flex flex-wrap items-center gap-3">
+            <Input v-model="search" class="w-full sm:max-w-xs" aria-label="Search contacts" placeholder="Search name or email…" />
+            <select v-model="stage" aria-label="Filter by stage" class="h-10 max-w-44 rounded-xl border border-hairline bg-surface px-3 text-sm capitalize">
+                <option value="">All stages</option>
+                <option v-for="option in stages" :key="option" :value="option">{{ option }}</option>
+            </select>
+            <ViewSwitch v-model="grid" class="ml-auto" />
         </div>
 
-        <DataTable :columns="columns" :rows="contacts" clickable empty-title="No contacts yet" empty-description="Add your first contact to start building relationships." @row-click="(r) => router.visit(`/contacts/${r.id}`)">
+        <div v-if="grid && filtered.length" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            <Link v-for="c in filtered" :key="c.id" :href="`/contacts/${c.id}`" class="min-w-0 rounded-2xl border border-hairline bg-surface p-5 shadow-e1 transition hover:-translate-y-0.5 hover:shadow-e2">
+                <div class="flex items-start justify-between">
+                    <Avatar :name="c.name" size="lg"/>
+                    <Tag v-if="c.lifecycle_stage" :color="stageColor(c.lifecycle_stage)">{{ c.lifecycle_stage }}</Tag>
+                </div>
+                <h2 class="mt-4 truncate text-lg font-semibold tracking-tight">{{ c.name }}</h2>
+                <p class="mt-1 min-h-5 truncate text-sm text-muted">{{ [c.job_title,c.company].filter(Boolean).join(' · ') }}</p>
+                <div class="mt-5 flex items-center gap-2 border-t border-hairline pt-4 text-sm text-ink-soft">
+                    <EnvelopeIcon class="size-4 shrink-0"/><span class="truncate">{{ c.email || 'No email address' }}</span>
+                </div>
+            </Link>
+        </div>
+        <DataTable v-else :columns="columns" :rows="filtered" clickable  :empty-title="search ? 'No matching contacts' : 'No contacts yet'" :empty-description="search ? 'Try another name or email address.' : 'Add your first contact to start building relationships.'" @row-click="(r) => router.visit(`/contacts/${r.id}`)">
+            <template v-if="!search && can('contacts.manage')" #empty><Button @click="open=true">Add a contact</Button></template>
             <template #cell:name="{ row }">
                 <div class="flex items-center gap-2.5">
                     <Avatar :name="row.name" size="sm" />

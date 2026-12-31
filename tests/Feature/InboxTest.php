@@ -99,3 +99,18 @@ it('posts a team chat message and broadcasts it', function () {
     expect(ChatMessage::where('body', 'Hello team')->exists())->toBeTrue();
     Event::assertDispatched(ChatMessageSent::class);
 });
+
+it('confirms saved team chat messages and rejects invalid drafts', function () {
+    Event::fake([ChatMessageSent::class]);
+    [, $owner] = commWorkspace();
+
+    $response = $this->actingAs($owner)->postJson('/chat', ['body' => 'Project update'])
+        ->assertCreated()
+        ->assertJsonStructure(['id', 'at'])
+        ->assertJson(['body' => 'Project update', 'author' => $owner->name, 'user_id' => $owner->id]);
+
+    Event::assertDispatched(ChatMessageSent::class, fn ($event) => $event->message->id === $response->json('id'));
+    $this->postJson('/chat', ['body' => str_repeat('x', 2001)])->assertUnprocessable();
+    $this->postJson('/chat', ['body' => ' '])->assertUnprocessable();
+    expect(ChatMessage::count())->toBe(1);
+});

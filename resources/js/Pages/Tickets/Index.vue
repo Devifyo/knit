@@ -20,24 +20,24 @@ const selStyle = 'h-9 w-full rounded-[var(--radius-control)] bg-surface px-3 tex
 <template>
     <Head title="Tickets" />
     <div class="space-y-5">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-xl font-semibold tracking-[-0.02em] text-ink">Support tickets</h1>
-                <p class="mt-1 text-sm text-muted">SLA-timed, auto-routed customer issues</p>
+                <p class="mt-1 text-sm text-muted">Track assignments and response deadlines.</p>
             </div>
             <Button variant="secondary" @click="open = true">Simulate inbound ticket</Button>
         </div>
 
-        <div class="flex gap-1">
-            <button v-for="t in tabs" :key="t.k" :class="['rounded-[var(--radius-control)] px-3 py-1.5 text-sm font-medium', filter === t.k ? 'brand-wash text-[var(--brand)]' : 'text-muted hover:bg-sunken']" @click="setFilter(t.k)">{{ t.l }}</button>
+        <div class="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-hairline bg-sunken p-1">
+            <button v-for="t in tabs" :key="t.k" :class="['rounded-[var(--radius-control)] px-3 py-2 text-[13px] font-medium', filter === t.k ? 'bg-surface text-ink shadow-e1' : 'text-muted hover:bg-sunken']" @click="setFilter(t.k)">{{ t.l }}</button>
         </div>
 
         <Card flush>
             <ul v-if="tickets.length" class="divide-y divide-hairline-soft">
                 <li v-for="t in tickets" :key="t.id">
-                    <Link :href="`/tickets/${t.id}`" class="flex items-center gap-3 px-5 py-3.5 hover:bg-sunken/60">
+                    <Link :href="`/tickets/${t.id}`" class="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-6 hover:bg-sunken/60">
                         <Tag size="sm" :color="prioColor(t.priority)" dot>{{ t.priority }}</Tag>
-                        <div class="min-w-0 flex-1">
+                        <div class="min-w-36 flex-1">
                             <p class="truncate text-sm font-medium text-ink">{{ t.subject }}</p>
                             <p class="truncate text-xs text-muted"><span class="nums">{{ t.number }}</span> · {{ t.contact || 'Unknown' }} · {{ t.channel }}</p>
                         </div>
@@ -48,7 +48,7 @@ const selStyle = 'h-9 w-full rounded-[var(--radius-control)] bg-surface px-3 tex
                     </Link>
                 </li>
             </ul>
-            <EmptyState v-else title="No tickets here" description="Use “Simulate inbound ticket” to see routing + SLA + escalation in action." />
+            <EmptyState v-else title="No tickets here" description="Customer requests will appear here with an owner and a response deadline." />
         </Card>
 
         <Modal :open="open" title="Simulate inbound support email" @close="open = false">

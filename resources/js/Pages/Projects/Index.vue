@@ -15,7 +15,7 @@ const submit = () => form.post('/projects', { onSuccess: () => { open.value = fa
 <template>
     <Head title="Projects" />
     <div class="space-y-5">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-xl font-semibold tracking-[-0.02em] text-ink">Projects</h1>
                 <p class="mt-1 text-sm text-muted">Plan work on shared kanban boards, log time, and attach files</p>

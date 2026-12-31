@@ -18,7 +18,7 @@ const respond = (decision) => {
     <div class="mx-auto max-w-2xl space-y-5">
         <Link href="/portal/quotes" class="text-xs text-muted hover:text-ink">← All quotes</Link>
 
-        <div class="flex items-start justify-between gap-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <h1 class="font-mono text-lg font-semibold tracking-[-0.02em] text-ink">{{ quote.number }}</h1>
                 <Tag size="sm" :color="quoteColor(quote.status)" class="mt-1">{{ quote.status }}</Tag>

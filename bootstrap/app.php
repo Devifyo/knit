@@ -27,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         CheckTicketSla::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
-        // Behind a TLS-terminating reverse proxy (knit.devifyo.cloud) — trust it
+        // Behind a TLS-terminating reverse proxy (knit.devifyo.com) — trust it
         // so HTTPS/host detection uses the X-Forwarded-* headers.
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR
             | Request::HEADER_X_FORWARDED_HOST

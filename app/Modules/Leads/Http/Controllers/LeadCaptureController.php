@@ -27,7 +27,7 @@ class LeadCaptureController extends Controller
         $tenant = Tenant::where('slug', $slug)->firstOrFail();
 
         return Inertia::render('Leads/Capture', [
-            'workspace' => ['name' => $tenant->name, 'slug' => $tenant->slug, 'brand_color' => $tenant->brand_color],
+            'workspace' => [...$tenant->branding(), 'slug' => $tenant->slug],
             'submitted' => session('submitted', false),
         ]);
     }

@@ -39,7 +39,7 @@ const submit = () => isEdit
 <template>
     <Head :title="isEdit ? 'Edit workflow' : 'New workflow'" />
     <div class="mx-auto max-w-3xl space-y-5">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <Link href="/workflows" class="text-sm text-muted hover:text-ink-soft">← Workflows</Link>
                 <h1 class="mt-1 text-xl font-semibold tracking-[-0.02em] text-ink">{{ isEdit ? 'Edit workflow' : 'New workflow' }}</h1>
@@ -64,19 +64,19 @@ const submit = () => isEdit
 
         <div class="space-y-3">
             <div v-for="(step, i) in form.steps" :key="i" class="relative rounded-[var(--radius-card)] border border-hairline bg-surface p-4 shadow-e1">
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
                     <span class="grid size-6 shrink-0 place-items-center rounded-full brand-wash text-xs font-semibold text-[var(--brand)]">{{ i + 1 }}</span>
-                    <select v-model="step.type" :class="selStyle" class="!w-56" @change="onType(step)">
+                    <select v-model="step.type" :class="selStyle" class="min-w-0 flex-1 sm:max-w-56" @change="onType(step)">
                         <option v-for="t in stepTypes" :key="t.value" :value="t.value">{{ t.label }}</option>
                     </select>
                     <div class="ml-auto flex items-center gap-1 text-muted">
-                        <button class="rounded p-1 hover:bg-sunken" :disabled="i === 0" @click="move(i, -1)">↑</button>
-                        <button class="rounded p-1 hover:bg-sunken" :disabled="i === form.steps.length - 1" @click="move(i, 1)">↓</button>
-                        <button class="rounded p-1 text-critical hover:bg-critical/10" @click="removeStep(i)">✕</button>
+                        <button aria-label="Move step up" class="rounded-lg p-2 hover:bg-sunken disabled:opacity-40" :disabled="i === 0" @click="move(i, -1)">↑</button>
+                        <button aria-label="Move step down" class="rounded-lg p-2 hover:bg-sunken disabled:opacity-40" :disabled="i === form.steps.length - 1" @click="move(i, 1)">↓</button>
+                        <button aria-label="Remove step" class="rounded-lg p-2 text-critical hover:bg-critical/10" @click="removeStep(i)">✕</button>
                     </div>
                 </div>
 
-                <div class="mt-3 grid gap-3 pl-9 sm:grid-cols-2">
+                <div class="mt-3 grid gap-3 sm:pl-9 sm:grid-cols-2">
                     <template v-if="step.type === 'wait'">
                         <Input v-model.number="step.config.days" type="number" label="Wait (days)" />
                         <Input v-model.number="step.config.hours" type="number" label="…plus hours" />

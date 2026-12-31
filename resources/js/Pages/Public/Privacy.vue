@@ -1,4 +1,5 @@
 <script setup>
+import KnitLogo from '@/Components/marketing/KnitLogo.vue';
 import { Head, Link } from '@inertiajs/vue3';
 
 defineOptions({ layout: null });
@@ -9,14 +10,14 @@ const year = new Date().getFullYear();
 <template>
     <Head title="Privacy Policy — Knit" />
 
-    <div class="min-h-screen bg-[#faf9f7] font-sans text-stone-900 antialiased selection:bg-stone-900 selection:text-white">
+    <div class="min-h-screen public-site bg-[#fcfbf6] font-sans text-stone-900 antialiased selection:bg-stone-900 selection:text-white">
         <header class="border-b border-stone-200/80">
             <div class="mx-auto flex h-[68px] max-w-3xl items-center justify-between px-5 sm:px-8">
-                <Link href="/contact" class="flex items-baseline gap-2.5">
-                    <span class="serif text-2xl font-semibold leading-none">Knit</span>
-                    <span class="hidden text-[11px] uppercase tracking-[0.2em] text-stone-400 sm:inline">{{ company.legalName }}</span>
+                <Link href="/" class="flex items-center gap-3 text-[27px]">
+                    <KnitLogo />
+                    <span class="hidden text-[11px] uppercase tracking-[0.14em] text-stone-500 lg:inline">{{ company.legalName }}</span>
                 </Link>
-                <Link href="/contact" class="text-sm text-stone-500 transition hover:text-stone-900">← Back to site</Link>
+                <Link href="/" class="text-sm text-stone-500 transition hover:text-stone-900">← Back to site</Link>
             </div>
         </header>
 
@@ -87,7 +88,7 @@ const year = new Date().getFullYear();
 </template>
 
 <style scoped>
-.serif { font-family: 'Fraunces', Georgia, 'Times New Roman', serif; font-optical-sizing: auto; }
+.serif { letter-spacing: -.035em; }
 .eyebrow { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace; text-transform: uppercase; letter-spacing: 0.2em; font-weight: 500; }
 .link { color: #1c1917; text-decoration: underline; text-decoration-color: #d6d3d1; text-underline-offset: 2px; }
 .link:hover { text-decoration-color: #1c1917; }

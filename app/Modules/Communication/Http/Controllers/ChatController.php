@@ -7,6 +7,7 @@ namespace App\Modules\Communication\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\ChatMessage;
 use App\Modules\Communication\Events\ChatMessageSent;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -28,12 +29,22 @@ class ChatController extends Controller
         return Inertia::render('Chat/Index', ['messages' => $messages]);
     }
 
-    public function send(Request $request): RedirectResponse
+    public function send(Request $request): RedirectResponse|JsonResponse
     {
-        $data = $request->validate(['body' => ['required', 'string', 'max:2000']]);
+        $validator = validator($request->all(), ['body' => ['required', 'string', 'max:2000']]);
+        // Web routes normally redirect on errors. Return field errors to the inline composer.
+        if ($request->expectsJson() && $validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+        $data = $validator->validate();
 
         $message = ChatMessage::create(['user_id' => $request->user()->id, 'body' => $data['body']]);
-        event(new ChatMessageSent($message, $request->user()->name));
+        $event = new ChatMessageSent($message, $request->user()->name);
+        event($event);
+
+        if ($request->expectsJson()) {
+            return response()->json($event->broadcastWith(), 201);
+        }
 
         return back();
     }

@@ -52,7 +52,7 @@ const columns = [
     <!-- closes any open permission help popover -->
     <div v-if="help" class="fixed inset-0 z-30" @click="help = null" />
     <div class="space-y-5">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-xl font-semibold tracking-[-0.02em] text-ink">Members &amp; Roles</h1>
                 <p class="mt-1 text-sm text-muted">Add teammates and control what each role can see and do</p>

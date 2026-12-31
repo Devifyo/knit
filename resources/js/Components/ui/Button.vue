@@ -12,7 +12,7 @@ const props = defineProps({
 });
 
 const base =
-    'inline-flex items-center justify-center gap-2 font-medium rounded-[var(--radius-control)] transition-[background-color,box-shadow,transform] duration-150 ease-[var(--ease-out-soft)] focus:outline-none focus-visible:brand-ring active:translate-y-px disabled:opacity-45 disabled:pointer-events-none select-none';
+    'inline-flex max-w-full items-center justify-center gap-2 font-medium rounded-[var(--radius-control)] transition-[background-color,box-shadow,transform] duration-150 ease-[var(--ease-out-soft)] focus:outline-none focus-visible:brand-ring active:translate-y-px disabled:opacity-45 disabled:pointer-events-none cursor-pointer select-none';
 
 const variants = {
     primary: 'bg-brand text-white hover:brightness-95 shadow-e1',
@@ -22,9 +22,9 @@ const variants = {
 };
 
 const sizes = {
-    sm: 'h-[30px] px-3 text-xs',
-    md: 'h-9 px-4 text-sm',
-    lg: 'h-[42px] px-5 text-md',
+    sm: 'min-h-8 px-3 py-1 text-xs',
+    md: 'min-h-10 px-4 py-2 text-sm',
+    lg: 'min-h-11 px-5 py-2 text-base',
 };
 
 const classes = computed(() => [base, variants[props.variant], sizes[props.size]]);

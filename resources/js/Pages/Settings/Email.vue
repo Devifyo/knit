@@ -36,7 +36,7 @@ const sendTest = () => router.post('/settings/email/test', {}, { preserveScroll:
             <div class="grid grid-cols-2 gap-3">
                 <Input v-model="form.port" type="number" label="Port" placeholder="587" :error="form.errors.port" />
                 <div>
-                    <label class="mb-1.5 block text-sm font-medium text-gray-700">Encryption</label>
+                    <label class="mb-1.5 block text-sm font-medium text-ink-soft">Encryption</label>
                     <select v-model="form.encryption" :class="selStyle">
                         <option value="tls">TLS</option>
                         <option value="ssl">SSL</option>

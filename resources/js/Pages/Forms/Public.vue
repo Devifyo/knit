@@ -17,13 +17,13 @@ const submit = () => data.post(`/forms/${props.form.slug}`, { onSuccess: () => d
 
 <template>
     <Head :title="form.name" />
-    <div class="flex min-h-[100dvh] items-center justify-center bg-canvas px-4 py-12">
-        <div class="w-full max-w-md">
+    <div class="flex intake min-h-[100dvh] items-center justify-center bg-canvas px-4 py-12">
+        <div class="w-full max-w-lg">
             <div class="mb-6 flex items-center gap-2.5">
                 <span class="grid size-8 place-items-center rounded-lg text-sm font-bold text-white" :style="{ background: 'var(--brand)' }">{{ workspace.name[0] }}</span>
                 <span class="text-lg font-semibold tracking-[-0.01em] text-ink">{{ workspace.name }}</span>
             </div>
-            <div class="rounded-2xl border border-hairline bg-surface p-7 shadow-e1">
+            <div class="rounded-3xl border border-hairline bg-surface p-5 shadow-e2 sm:p-9">
                 <template v-if="submitted">
                     <div class="py-6 text-center">
                         <div class="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-positive/10 text-positive">
@@ -33,10 +33,10 @@ const submit = () => data.post(`/forms/${props.form.slug}`, { onSuccess: () => d
                     </div>
                 </template>
                 <template v-else>
-                    <h1 class="text-lg font-semibold tracking-[-0.02em] text-ink">{{ form.name }}</h1>
+                    <h1 class="text-[28px] font-semibold tracking-[-0.04em] text-ink">{{ form.name }}</h1>
                     <form class="mt-5 space-y-4" @submit.prevent="submit">
                         <Input v-for="f in form.fields" :key="f.key" v-model="data[f.key]" :label="f.label + (f.required ? ' *' : '')" :type="f.type === 'datetime' ? 'datetime-local' : (['email', 'number', 'tel', 'date'].includes(f.type) ? f.type : 'text')" :error="data.errors[f.key]" />
-                        <Button type="submit" class="w-full" :loading="data.processing" @click="submit">Submit</Button>
+                        <Button type="submit" class="w-full" :loading="data.processing">Submit</Button>
                     </form>
                 </template>
             </div>

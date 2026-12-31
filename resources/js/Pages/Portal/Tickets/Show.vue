@@ -18,7 +18,7 @@ const submit = () => form.post(`/portal/tickets/${props.ticket.id}/reply`, { pre
     <div class="mx-auto max-w-2xl space-y-5">
         <Link href="/portal/tickets" class="text-xs text-muted hover:text-ink">← All tickets</Link>
 
-        <div class="flex items-start justify-between gap-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <h1 class="text-lg font-semibold tracking-[-0.02em] text-ink">{{ ticket.subject }}</h1>
                 <p class="font-mono text-xs text-faint">{{ ticket.number }} · opened {{ ticket.created_at }}</p>

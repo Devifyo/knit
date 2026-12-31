@@ -2,7 +2,10 @@
 import { ref, computed } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import draggable from 'vuedraggable';
-import { Card, Button, Input, Tag, EmptyState, Modal } from '@/Components/ui';
+import { Button, Input, Modal } from '@/Components/ui';
+import { PlusIcon, UserPlusIcon, CalendarDaysIcon, EnvelopeIcon, PencilSquareIcon, LinkIcon, ArrowTopRightOnSquareIcon, ClipboardDocumentListIcon, ArrowRightIcon, BoltIcon } from '@heroicons/vue/24/outline';
+import TemplateGallery from '@/Components/marketing/TemplateGallery.vue';
+import { useToastStore } from '@/Stores/toast';
 
 defineProps({ forms: Array, workflows: Array });
 
@@ -21,23 +24,26 @@ const newField = (f = {}) => ({ label: '', type: 'text', required: false, ...f, 
 
 const open = ref(false);
 const editingId = ref(null);
-// Name + Email are always included server-side; `fields` are the extra inputs.
+const toast = useToastStore();
+const identity = [{label:'Name', type:'text', required:true}, {label:'Email', type:'email', required:true}];
+const contact = [...identity, {label:'Phone', type:'tel'}];
+const templates = [
+    {title:'Contact request', description:'Collect inquiries and contact details', icon:UserPlusIcon, fields:[...contact,{label:'Message',type:'text'}]},
+    {title:'Book a demo', description:'Ask for a preferred meeting time', icon:CalendarDaysIcon, fields:[...identity,{label:'Company',type:'text'},{label:'Preferred time',type:'datetime',required:true}]},
+    {title:'Newsletter signup', description:'Grow your email list', icon:EnvelopeIcon, fields:identity},
+];
 const form = useForm({ name: '', nurture_workflow_id: '', fields: [] });
 
 const isEditing = computed(() => editingId.value !== null);
 
-const openCreate = () => {
+function openCreate(template) {
     editingId.value = null;
     form.reset();
     form.clearErrors();
-    // Sensible starting point — fully editable/removable.
-    form.fields = [
-        newField({ label: 'Name', type: 'text', required: true }),
-        newField({ label: 'Email', type: 'email', required: true }),
-        newField({ label: 'Phone', type: 'tel', required: false }),
-    ];
+    form.name = template?.title || '';
+    form.fields = (template?.fields || contact).map(newField);
     open.value = true;
-};
+}
 
 const openEdit = (f) => {
     editingId.value = f.id;
@@ -62,50 +68,70 @@ const submit = () => {
     isEditing.value ? form.put(`/forms/${editingId.value}`, opts) : form.post('/forms', opts);
 };
 
-const copy = (url) => navigator.clipboard?.writeText(url);
+async function copy(url) {
+    try {
+        await navigator.clipboard.writeText(url);
+        toast.success('Form link copied');
+    } catch {
+        toast.error('Open the form and copy the address from your browser.');
+    }
+}
 const selStyle = 'h-9 w-full rounded-[var(--radius-control)] bg-surface px-3 text-sm text-ink ring-1 ring-inset ring-hairline focus:outline-none focus:ring-2 focus:ring-[var(--brand)]';
 </script>
 
 <template>
     <Head title="Forms" />
-    <div class="space-y-5">
-        <div class="flex items-center justify-between gap-3">
+    <div class="space-y-8">
+        <header class="flex flex-wrap items-center justify-between gap-4">
             <div>
-                <h1 class="text-xl font-semibold tracking-[-0.02em] text-ink">Lead capture forms</h1>
-                <p class="mt-1 text-sm text-muted">Submissions create a linked lead and enrol it into a nurture sequence</p>
+                <h1 class="text-xl font-semibold text-ink">Lead capture forms</h1>
+                <p class="mt-1 text-sm text-muted">Collect leads with a shareable form and choose how to follow up.</p>
             </div>
-            <Button @click="openCreate">New form</Button>
-        </div>
+            <Button @click="openCreate()"><PlusIcon class="size-5"/>New form</Button>
+        </header>
 
-        <div v-if="forms.length" class="grid gap-4 sm:grid-cols-2">
-            <Card v-for="f in forms" :key="f.id">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <h3 class="truncate text-sm font-semibold text-ink">{{ f.name }}</h3>
-                        <a :href="f.url" target="_blank" class="truncate font-mono text-xs text-[var(--brand)] hover:underline">{{ f.url }}</a>
-                    </div>
-                    <div class="flex shrink-0 gap-1.5">
-                        <button class="rounded-md px-2 py-1 text-xs text-ink-soft ring-1 ring-hairline hover:bg-sunken" @click="openEdit(f)">Edit</button>
-                        <button class="rounded-md px-2 py-1 text-xs text-ink-soft ring-1 ring-hairline hover:bg-sunken" @click="copy(f.url)">Copy</button>
-                    </div>
-                </div>
-                <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
-                    <Tag size="sm">{{ f.fields }} fields</Tag>
-                    <Tag size="sm" color="brand">{{ f.submissions }} submissions</Tag>
-                    <Tag v-if="f.nurture" size="sm" color="positive" dot>nurture: {{ f.nurture }}</Tag>
-                    <span v-else class="text-faint">no nurture sequence</span>
-                </div>
-            </Card>
-        </div>
-        <Card v-else flush>
-            <EmptyState title="No forms yet" description="Create a form, embed its public URL, and route submissions into a nurture sequence.">
-                <template #action><Button @click="openCreate">Create form</Button></template>
-            </EmptyState>
-        </Card>
+        <TemplateGallery forms :items="templates" :collapsed="forms.length>4" @choose="openCreate"/>
 
-        <Modal :open="open" :title="isEditing ? 'Edit form' : 'New capture form'" @close="open = false">
+        <section class="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-e1">
+            <header class="flex items-center gap-3 border-b border-hairline px-5 py-4 sm:px-6">
+                <h2 class="text-[17px] font-semibold tracking-tight">Your forms</h2>
+                <span class="rounded-lg bg-sunken px-2 py-0.5 text-xs font-medium text-muted">{{ forms.length }}</span>
+            </header>
+            <div v-if="!forms.length" class="grid items-center gap-8 p-6 md:grid-cols-2 sm:p-9">
+                <div>
+                    <h3 class="text-xl font-semibold tracking-tight">How forms bring in leads</h3>
+                    <p class="mt-2 max-w-sm text-sm leading-relaxed text-muted">Share your form link. Each submission creates a lead in Knit. Connect a workflow to send a welcome email or schedule a follow-up.</p>
+                    <Link href="/leads" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand)]">View leads <ArrowRightIcon class="size-4"/></Link>
+                </div>
+                <div class="flex items-center justify-center gap-2 rounded-2xl bg-canvas p-5 text-center text-[13px] font-medium sm:gap-4 sm:py-9">
+                    <template v-for="([icon,label],i) in [[ClipboardDocumentListIcon,'Form'],[UserPlusIcon,'Lead'],[BoltIcon,'Workflow']]" :key="label">
+                        <ArrowRightIcon v-if="i" class="mb-7 size-4 shrink-0 text-faint"/>
+                        <span>
+                            <span class="mx-auto mb-2 grid size-11 place-items-center rounded-xl border border-hairline bg-surface text-[var(--brand)] shadow-e1 sm:size-14">
+                                <component :is="icon" class="size-6"/>
+                            </span>
+                            {{ label }}
+                        </span>
+                    </template>
+                </div>
+            </div>
+            <article v-for="f in forms" :key="f.id" class="flex flex-wrap items-center gap-4 border-b border-hairline-soft p-5 last:border-0 sm:px-6">
+                <span class="brand-wash grid size-11 place-items-center rounded-xl text-[var(--brand)]"><ClipboardDocumentListIcon class="size-6"/></span>
+                <div class="min-w-0 flex-1 basis-44">
+                    <a :href="f.url" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-semibold tracking-tight hover:underline">{{ f.name }}<ArrowTopRightOnSquareIcon class="size-4 shrink-0"/></a>
+                    <p class="mt-1 text-[13px] text-muted">{{ f.fields }} fields · {{ f.nurture || 'No workflow' }}</p>
+                </div>
+                <div class="text-[13px] text-muted sm:mr-6"><strong class="mr-1 text-base text-ink">{{ f.submissions }}</strong> submissions</div>
+                <div class="flex gap-2">
+                    <Button variant="secondary" @click="openEdit(f)"><PencilSquareIcon class="size-4"/>Edit</Button>
+                    <Button variant="secondary" @click="copy(f.url)"><LinkIcon class="size-4"/>Copy link</Button>
+                </div>
+            </article>
+        </section>
+
+        <Modal size="lg" :open="open" :title="isEditing ? 'Edit form' : 'New capture form'" @close="open = false">
             <form class="space-y-5" @submit.prevent="submit">
-                <Input v-model="form.name" label="Form name" :error="form.errors.name" />
+                <Input v-model="form.name" label="Form name" placeholder="e.g. Request a consultation" :error="form.errors.name" />
 
                 <div>
                     <div class="mb-1.5 flex items-center justify-between">
@@ -117,16 +143,16 @@ const selStyle = 'h-9 w-full rounded-[var(--radius-control)] bg-surface px-3 tex
                     <!-- Fully customizable fields (draggable to reorder) -->
                     <draggable v-if="form.fields.length" v-model="form.fields" item-key="_k" handle=".field-grip" ghost-class="opacity-40" class="space-y-2">
                         <template #item="{ element: f, index: i }">
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-2 max-sm:rounded-xl max-sm:border max-sm:border-hairline max-sm:p-2">
                                 <button type="button" class="field-grip grid size-8 shrink-0 cursor-grab place-items-center rounded-[var(--radius-control)] text-faint hover:bg-sunken active:cursor-grabbing" title="Drag to reorder">
                                     <svg viewBox="0 0 24 24" fill="currentColor" class="size-4"><circle cx="9" cy="6" r="1.4" /><circle cx="9" cy="12" r="1.4" /><circle cx="9" cy="18" r="1.4" /><circle cx="15" cy="6" r="1.4" /><circle cx="15" cy="12" r="1.4" /><circle cx="15" cy="18" r="1.4" /></svg>
                                 </button>
-                                <input v-model="f.label" placeholder="Field label" :class="selStyle" class="flex-1" />
-                                <select v-model="f.type" :class="selStyle" class="!w-32">
+                                <input v-model="f.label" :aria-label="`Field ${i+1} label`" placeholder="Field label" :class="selStyle" class="min-w-0 flex-1 max-sm:basis-[70%]" />
+                                <select v-model="f.type" :aria-label="`Field ${i+1} type`" :class="selStyle" class="!w-32 max-sm:mr-auto">
                                     <option v-for="t in fieldTypes" :key="t.value" :value="t.value">{{ t.label }}</option>
                                 </select>
                                 <label class="flex shrink-0 items-center gap-1.5 text-xs text-muted">
-                                    <input v-model="f.required" type="checkbox" class="rounded border-hairline text-[var(--brand)] focus:ring-[var(--brand)]" /> Req.
+                                    <input v-model="f.required" type="checkbox" class="rounded border-hairline text-[var(--brand)] focus:ring-[var(--brand)]" /> Required
                                 </label>
                                 <button type="button" class="grid size-8 shrink-0 place-items-center rounded-[var(--radius-control)] text-faint hover:bg-sunken hover:text-critical" title="Remove field" @click="removeField(i)">
                                     <svg viewBox="0 0 24 24" fill="none" class="size-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
@@ -138,16 +164,15 @@ const selStyle = 'h-9 w-full rounded-[var(--radius-control)] bg-surface px-3 tex
                 </div>
 
                 <div>
-                    <label class="mb-1.5 block text-xs font-medium text-muted">Nurture sequence (optional)</label>
+                    <label class="mb-1.5 block text-xs font-medium text-muted">Follow-up workflow (optional)</label>
                     <select v-model="form.nurture_workflow_id" :class="selStyle">
-                        <option value="">— none —</option>
+                        <option value="">No workflow</option>
                         <option v-for="w in workflows" :key="w.id" :value="w.id">{{ w.name }}</option>
                     </select>
                     <p class="mt-1.5 text-xs text-muted">
-                        Automatically enrol every submission into an automation — a timed series of
-                        follow-ups (welcome email, reminders, a “call this lead” task, tags…). Leave as
-                        <span class="font-medium text-ink-soft">— none —</span> to just capture the lead.
+                        Select a workflow to run after each submission, or leave it blank to collect leads only.
                     </p>
+                    <p v-if="form.errors.nurture_workflow_id" class="text-xs text-critical">{{ form.errors.nurture_workflow_id }}</p>
                     <p v-if="!workflows.length" class="mt-1 text-xs text-faint">
                         No automations yet — create one in
                         <Link href="/workflows" class="text-[var(--brand)] hover:underline">Automate → Workflows</Link>

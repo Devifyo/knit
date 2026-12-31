@@ -24,7 +24,7 @@ onMounted(() => {
 <template>
     <Head title="Inbox" />
     <div class="space-y-5">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-xl font-semibold tracking-[-0.02em] text-ink">Shared inbox</h1>
                 <p class="mt-1 text-sm text-muted">Email conversations for the whole team</p>
@@ -32,23 +32,23 @@ onMounted(() => {
             <Button variant="secondary" @click="open = true">Simulate inbound email</Button>
         </div>
 
-        <div class="flex gap-1">
-            <button v-for="t in tabs" :key="t.k" :class="['rounded-[var(--radius-control)] px-3 py-1.5 text-sm font-medium', filter === t.k ? 'brand-wash text-[var(--brand)]' : 'text-muted hover:bg-sunken']" @click="setFilter(t.k)">{{ t.l }}</button>
+        <div class="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-hairline bg-sunken p-1">
+            <button v-for="t in tabs" :key="t.k" :class="['rounded-[var(--radius-control)] px-3 py-2 text-[13px] font-medium', filter === t.k ? 'bg-surface text-ink shadow-e1' : 'text-muted hover:bg-sunken']" @click="setFilter(t.k)">{{ t.l }}</button>
         </div>
 
         <Card flush>
             <ul v-if="conversations.length" class="divide-y divide-hairline-soft">
                 <li v-for="c in conversations" :key="c.id">
-                    <Link :href="`/inbox/${c.id}`" class="flex items-center gap-3 px-5 py-3.5 hover:bg-sunken/60">
+                    <Link :href="`/inbox/${c.id}`" class="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-6 hover:bg-sunken/60">
                         <Avatar :name="c.contact || c.subject" size="sm" />
-                        <div class="min-w-0 flex-1">
+                        <div class="min-w-36 flex-1">
                             <div class="flex items-center gap-2">
                                 <p class="truncate text-sm font-medium text-ink" :class="{ 'font-semibold': c.unread }">{{ c.subject }}</p>
                                 <span v-if="c.unread" class="rounded-full bg-[var(--brand)] px-1.5 text-[10px] font-semibold text-white">{{ c.unread }}</span>
                             </div>
                             <p class="truncate text-xs text-muted">{{ c.contact || 'Unknown sender' }}</p>
                         </div>
-                        <div class="flex shrink-0 items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <Tag size="sm" :color="c.status === 'open' ? 'info' : 'neutral'">{{ c.status }}</Tag>
                             <span v-if="c.assignee" class="text-xs text-faint">{{ c.assignee }}</span>
                             <span class="text-xs text-faint">{{ c.last_at }}</span>
@@ -56,7 +56,7 @@ onMounted(() => {
                     </Link>
                 </li>
             </ul>
-            <EmptyState v-else title="Inbox zero" description="No conversations in this view. Use “Simulate inbound email” to see threading in action." />
+            <EmptyState v-else title="You’re all caught up" description="No conversations in this view. Select All to review past messages." />
         </Card>
 
         <Modal :open="open" title="Simulate inbound email" @close="open = false">

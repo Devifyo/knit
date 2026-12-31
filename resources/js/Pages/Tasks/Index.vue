@@ -1,47 +1,60 @@
 <script setup>
+import { ref, computed } from 'vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Button, Card, Input, EmptyState } from '@/Components/ui';
+import { CheckIcon, PlusIcon, CalendarDaysIcon } from '@heroicons/vue/24/outline';
+import { Button, Card, Input, EmptyState, Avatar } from '@/Components/ui';
 
-defineProps({ tasks: Array });
-
+const props = defineProps({ tasks: Array });
+const filter = ref('All');
+const completed = computed(() => props.tasks.filter(t => t.done).length);
+const progress = computed(() => props.tasks.length ? Math.round(completed.value / props.tasks.length * 100) : 0);
+const visible = computed(() => props.tasks.filter(t => filter.value === 'All' || Boolean(t.done) === (filter.value === 'Done')));
 const form = useForm({ title: '' });
-const add = () => form.post('/tasks', { preserveScroll: true, onSuccess: () => form.reset() });
-const toggle = (id) => router.patch(`/tasks/${id}/toggle`, {}, { preserveScroll: true });
+const add = () => form.post('/tasks', {
+    preserveScroll: true,
+    onSuccess: () => { form.reset(); filter.value = 'All'; },
+});
+const toggle = id => router.patch(`/tasks/${id}/toggle`, {}, { preserveScroll: true });
 </script>
 
 <template>
     <Head title="Tasks" />
-    <div class="mx-auto max-w-2xl space-y-5">
+    <div class="mx-auto max-w-5xl space-y-6">
         <div>
-            <h1 class="text-xl font-semibold tracking-[-0.02em] text-ink">Tasks</h1>
-            <p class="mt-1 text-sm text-muted">Your reminders and automation-created follow-ups</p>
+            <h1 class="text-xl font-semibold text-ink">Tasks</h1>
+            <p class="mt-1 text-sm text-muted">Reminders and follow-ups from your workflows</p>
         </div>
-
         <Card>
-            <form class="flex items-center gap-2" @submit.prevent="add">
-                <div class="flex-1"><Input v-model="form.title" placeholder="Add a task…" /></div>
-                <Button :loading="form.processing" @click="add">Add</Button>
+            <form class="flex items-start gap-2" @submit.prevent="add">
+                <div class="min-w-0 flex-1"><Input v-model="form.title" aria-label="Task title" placeholder="What needs to get done?" :error="form.errors.title"/></div>
+                <Button type="submit" :loading="form.processing" :disabled="!form.title.trim()"><PlusIcon class="size-4"/>Add</Button>
             </form>
         </Card>
-
-        <Card v-if="tasks.length" flush>
-            <ul class="divide-y divide-hairline-soft">
-                <li v-for="t in tasks" :key="t.id" class="flex items-center gap-3 px-5 py-3">
-                    <button
-                        class="grid size-5 shrink-0 place-items-center rounded-md border transition-colors"
-                        :class="t.done ? 'border-[var(--brand)] bg-[var(--brand)] text-white' : 'border-hairline hover:border-faint'"
-                        @click="toggle(t.id)"
-                    >
-                        <svg v-if="t.done" viewBox="0 0 24 24" fill="none" class="size-3.5" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                    </button>
-                    <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm" :class="t.done ? 'text-faint line-through' : 'text-ink'">{{ t.title }}</p>
-                    </div>
-                    <span v-if="t.due_at" class="shrink-0 text-xs text-muted">{{ t.due_at }}</span>
-                    <span v-if="t.assignee" class="shrink-0 text-xs text-faint">{{ t.assignee }}</span>
-                </li>
-            </ul>
-        </Card>
-        <Card v-else flush><EmptyState title="No tasks yet" description="Add one above — or let a workflow create follow-ups for you." /></Card>
+        <div class="grid items-start gap-5" :class="{'lg:grid-cols-[1fr_225px]': tasks.length}">
+            <Card flush>
+                <div v-if="tasks.length" class="flex gap-1 border-b border-hairline p-3">
+                    <button v-for="tab in ['All','Open','Done']" :key="tab" :aria-pressed="filter===tab" class="rounded-lg px-4 py-2 text-sm font-medium text-muted aria-pressed:brand-wash aria-pressed:text-ink" @click="filter=tab">{{ tab }}</button>
+                </div>
+                <ul v-if="visible.length" class="divide-y divide-hairline-soft">
+                    <li v-for="t in visible" :key="t.id" class="flex items-center gap-3 px-4 py-4 sm:px-6">
+                        <button role="checkbox" :aria-checked="!!t.done" :aria-label="t.title" class="grid size-6 shrink-0 place-items-center rounded-full border border-hairline hover:border-brand aria-checked:border-brand aria-checked:bg-brand aria-checked:text-white" @click="toggle(t.id)">
+                            <CheckIcon v-if="t.done" class="size-4" stroke-width="2.5"/>
+                        </button>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[15px]" :class="t.done ? 'text-muted line-through' : 'text-ink'">{{ t.title }}</p>
+                            <span v-if="t.due_at" class="mt-1 flex items-center gap-1 text-xs text-muted"><CalendarDaysIcon class="size-4"/>{{ t.due_at }}</span>
+                        </div>
+                        <Avatar v-if="t.assignee" :name="t.assignee" :title="t.assignee"/>
+                    </li>
+                </ul>
+                <EmptyState v-else-if="tasks.length" :title="filter === 'Done' ? 'No completed tasks' : 'All caught up'" description="Select All to see your full task list."/>
+                <EmptyState v-else title="Your task list is ready" description="Add a reminder above or create a follow-up from a workflow."/>
+            </Card>
+            <Card v-if="tasks.length" title="Task progress">
+                <p class="text-3xl font-semibold tracking-tight tabular-nums">{{ progress }}%</p>
+                <div class="my-3 h-2 overflow-hidden rounded-full bg-sunken"><div class="h-full rounded-full bg-brand" :style="{width:progress+'%'}"/></div>
+                <p class="text-sm text-muted">{{ completed }} of {{ tasks.length }} complete</p>
+            </Card>
+        </div>
     </div>
 </template>

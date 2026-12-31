@@ -1,79 +1,44 @@
 <script setup>
-import { Link, usePage } from '@inertiajs/vue3';
-import PipelineDemo from '@/Components/marketing/PipelineDemo.vue';
+import { Link } from '@inertiajs/vue3';
+import KnitLogo from '@/Components/marketing/KnitLogo.vue';
+import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
 
-defineProps({
-    title: { type: String, default: null },
-    subtitle: { type: String, default: null },
-});
-
-const appName = usePage().props.appName || 'Knit';
+defineProps({ title: String, subtitle: String, portal: Boolean });
 </script>
 
 <template>
-    <div class="grid min-h-[100dvh] bg-canvas lg:grid-cols-[1.05fr_1fr]">
-        <!-- ============ LEFT — brand scene ============ -->
-        <aside class="relative hidden flex-col justify-center overflow-hidden p-14 lg:flex"
-               style="background: color-mix(in srgb, var(--brand) 6%, var(--color-canvas));">
-            <!-- one soft halo + a faint grid (subtle, not cloudy) -->
-            <div class="pointer-events-none absolute left-1/3 top-1/3 size-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-40" style="background: radial-gradient(circle, var(--brand), transparent 60%); filter: blur(70px);" />
-            <div class="pointer-events-none absolute inset-0 text-ink opacity-[0.04]" style="background-image: linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px); background-size: 60px 60px; mask-image: radial-gradient(ellipse 70% 60% at 35% 45%, #000, transparent 75%); -webkit-mask-image: radial-gradient(ellipse 70% 60% at 35% 45%, #000, transparent 75%);" />
-
-            <Link href="/" class="absolute left-14 top-12 flex items-center gap-2.5">
-                <span class="grid size-9 place-items-center rounded-xl text-base font-bold text-white shadow-e1" :style="{ background: 'var(--brand)' }">{{ appName[0] }}</span>
-                <span class="text-[17px] font-semibold tracking-[-0.01em] text-ink">{{ appName }}</span>
-            </Link>
-
-            <!-- centered content group -->
-            <div class="relative w-full max-w-[420px]">
-                <h2 class="text-[33px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
-                    Run sales, support<br />and projects in one place.
-                </h2>
-                <p class="mt-4 max-w-[380px] text-[15px] leading-relaxed text-muted">
-                    {{ appName }} keeps every contact, deal and conversation connected — and your pipeline moving.
-                </p>
-
-                <div class="auth-float mt-9">
-                    <PipelineDemo />
+    <div class="auth-page relative isolate flex min-h-dvh flex-col overflow-hidden bg-canvas text-ink">
+        <svg class="pointer-events-none absolute inset-0 -z-10 h-full w-full text-brand opacity-20" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path v-for="i in 36" :key="i" :d="`M-50 ${230 + i*10} C300 ${100+i*16} 260 ${900-i*5} 720 480 S1200 ${660-i*15} 1490 ${230+i*11}`" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        <header class="flex items-center justify-between px-5 py-6 sm:px-10">
+            <Link href="/" class="flex text-2xl"><KnitLogo /></Link>
+            <Link href="/" class="flex items-center gap-2 text-sm font-medium text-ink-soft hover:underline"><ArrowLeftIcon class="size-4"/> Back to site</Link>
+        </header>
+        <main class="my-auto px-3 py-5">
+            <div class="auth mx-auto w-full max-w-[480px] rounded-[26px] border border-hairline bg-surface px-5 py-8 shadow-[0_20px_70px_-24px_#18362932] sm:p-10">
+                <div class="mb-7 text-center">
+                    <span class="mx-auto mb-5 grid size-13 place-items-center rounded-[16px] bg-brand text-white shadow-e1">
+                        <KnitLogo mark-only class="text-[28px]" />
+                    </span>
+                    <p v-if="portal" class="mb-2 text-xs font-semibold uppercase tracking-widest text-muted">Customer portal</p>
+                    <h1 class="text-[30px] font-semibold leading-tight tracking-[-.045em] wrap-anywhere">{{ title }}</h1>
+                    <p v-if="subtitle || $slots.subtitle" class="mt-2 text-[15px] leading-relaxed text-muted wrap-anywhere"><slot name="subtitle">{{ subtitle }}</slot></p>
                 </div>
-            </div>
-        </aside>
-
-        <!-- ============ RIGHT — form ============ -->
-        <div class="relative flex items-center justify-center border-hairline bg-surface px-6 py-10 sm:px-10 lg:border-l">
-            <Link href="/" class="absolute right-8 top-8 text-[13px] font-medium text-muted transition-colors hover:text-ink">← Back to site</Link>
-
-            <div class="auth w-full max-w-[372px]">
-                <div class="mb-8 flex items-center gap-2.5 lg:hidden">
-                    <span class="grid size-8 place-items-center rounded-xl text-sm font-bold text-white" :style="{ background: 'var(--brand)' }">{{ appName[0] }}</span>
-                    <span class="text-[15px] font-semibold tracking-[-0.01em] text-ink">{{ appName }}</span>
-                </div>
-
-                <div class="mb-7">
-                    <h1 v-if="title" class="text-[26px] font-semibold tracking-[-0.025em] text-ink">{{ title }}</h1>
-                    <p v-if="subtitle" class="mt-2 text-[15px] leading-relaxed text-muted">{{ subtitle }}</p>
-                </div>
-
                 <slot />
-
-                <p class="mt-8 text-center text-xs text-faint">Secured with 2FA · GDPR-ready · your data stays yours.</p>
             </div>
-        </div>
+        </main>
+        <footer class="flex justify-center gap-6 px-4 py-7 text-[13px] text-muted">
+            <Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms &amp; conditions</Link>
+        </footer>
     </div>
 </template>
 
 <style scoped>
-/* Premium form controls, scoped to auth only. */
-.auth :deep(input:not([type='checkbox'])) { height: 2.75rem; font-size: 15px; border-radius: 10px; }
-.auth :deep(label) { font-size: 13px; font-weight: 500; color: var(--color-ink-soft); margin-bottom: 0.4rem; }
-.auth :deep(button[type='submit']) { height: 2.75rem; font-size: 15px; border-radius: 10px; margin-top: 0.25rem; }
-
-@keyframes auth-float-kf { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-.auth-float { animation: auth-float-kf 7s ease-in-out infinite; }
-@keyframes auth-toast-kf { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
-.auth-toast { animation: auth-toast-kf 7s ease-in-out infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-    .auth-float, .auth-toast { animation: none; }
-}
+.auth-page { background-image:radial-gradient(ellipse at top, color-mix(in srgb,var(--brand) 10%,transparent),transparent 72%) }
+.auth :deep(input:not([type='checkbox'])) { height:48px; font-size:16px }
+.auth :deep(label) { font-size:14px; color:var(--color-ink-soft) }
+.auth :deep(button[type='submit']) { min-height:48px; font-size:15px; margin-top:6px }
+.auth :deep(a:hover), footer a:hover { text-decoration:underline }
+.auth :deep(form > .flex) { flex-wrap:wrap; gap:.5rem }
 </style>

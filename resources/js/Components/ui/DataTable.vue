@@ -42,21 +42,23 @@ const alignCls = (c) => (c.align === 'right' ? 'text-right' : c.align === 'cente
 </script>
 
 <template>
-    <div class="overflow-hidden rounded-[var(--radius-card)] border border-hairline bg-surface shadow-e1">
-        <table class="min-w-full text-sm">
+    <div class="overflow-x-auto rounded-[var(--radius-card)] border border-hairline bg-surface shadow-e1">
+        <table v-if="sortedRows.length" class="min-w-full text-sm">
             <thead>
-                <tr class="border-b border-hairline bg-sunken/60">
+                <tr class="border-b border-hairline bg-canvas">
                     <th v-if="selectable" class="w-10 px-4 py-2.5" />
                     <th
                         v-for="col in columns"
                         :key="col.key"
-                        :class="['px-4 py-2.5 text-xs font-medium text-muted', alignCls(col), col.sortable ? 'cursor-pointer select-none hover:text-ink-soft' : '']"
+                        :class="['px-5 py-3.5 text-xs font-semibold text-ink-soft', alignCls(col), col.sortable ? 'cursor-pointer select-none hover:text-ink-soft' : '']"
+                        :aria-sort="col.sortable ? (sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined"
                         @click="toggleSort(col)"
                     >
-                        <span class="inline-flex items-center gap-1">
+                        <component :is="col.sortable ? 'button' : 'span'" class="inline-flex items-center gap-1 whitespace-nowrap">
                             {{ col.label }}
                             <span v-if="sortKey === col.key" class="text-[var(--brand)]">{{ sortDir === 'asc' ? '↑' : '↓' }}</span>
-                        </span>
+                            <span v-else-if="col.sortable" aria-hidden="true">↕</span>
+                        </component>
                     </th>
                 </tr>
             </thead>
@@ -69,6 +71,8 @@ const alignCls = (c) => (c.align === 'right' ? 'text-right' : c.align === 'cente
                         clickable ? 'cursor-pointer' : '',
                         selected.has(row[rowKey]) ? 'brand-wash' : 'hover:bg-sunken/70',
                     ]"
+                    :tabindex="clickable ? 0 : undefined"
+                    @keydown.enter.self="clickable && emit('row-click', row)"
                     @click="clickable && emit('row-click', row)"
                 >
                     <td v-if="selectable" class="px-4 py-3" @click.stop>
@@ -77,7 +81,7 @@ const alignCls = (c) => (c.align === 'right' ? 'text-right' : c.align === 'cente
                     <td
                         v-for="col in columns"
                         :key="col.key"
-                        :class="['px-4 py-3 text-ink-soft', alignCls(col), col.mono ? 'nums text-ink' : '']"
+                        :class="['px-5 py-4 text-ink-soft', alignCls(col), col.mono ? 'nums text-ink' : '']"
                     >
                         <slot :name="`cell:${col.key}`" :row="row" :value="row[col.key]">{{ row[col.key] }}</slot>
                     </td>

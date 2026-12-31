@@ -22,7 +22,7 @@ const columns = [
 <template>
     <Head title="Notes" />
     <div class="space-y-6">
-        <h1 class="text-2xl font-semibold text-gray-900">Notes</h1>
+        <h1 class="text-2xl font-semibold text-ink">Notes</h1>
 
         <Card v-if="can('notes.create')" title="New note">
             <form class="space-y-3" @submit.prevent="submit">
@@ -32,8 +32,8 @@ const columns = [
             </form>
         </Card>
 
-        <Card title="Workspace notes" subtitle="Scoped to your workspace — other tenants' notes are never visible">
-            <DataTable :columns="columns" :rows="notes" row-key="id">
+        <Card title="Workspace notes" subtitle="Notes shared with your team">
+            <DataTable :columns="columns" :rows="notes" empty-title="No notes yet" empty-description="Your team’s notes will appear here." row-key="id">
                 <template #cell:actions="{ row }">
                     <Button v-if="can('notes.delete')" variant="ghost" size="sm" @click="destroy(row.id)">Delete</Button>
                 </template>

@@ -24,7 +24,7 @@ const statusColor = (s) => ({ draft: 'neutral', sent: 'info', accepted: 'positiv
 <template>
     <Head title="Quotes" />
     <div class="space-y-5">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-xl font-semibold tracking-[-0.02em] text-ink">Quotes</h1>
                 <p class="mt-1 text-sm text-muted">Build proposals and export branded PDFs</p>
@@ -33,6 +33,7 @@ const statusColor = (s) => ({ draft: 'neutral', sent: 'info', accepted: 'positiv
         </div>
 
         <DataTable :columns="columns" :rows="quotes" clickable empty-title="No quotes yet" empty-description="Create a quote, add line items, then download a branded PDF." @row-click="(r) => router.visit(`/quotes/${r.id}`)">
+            <template v-if="can('quotes.manage')" #empty><Button @click="open=true">Create quote</Button></template>
             <template #cell:status="{ value }"><Tag size="sm" :color="statusColor(value)">{{ value }}</Tag></template>
         </DataTable>
 

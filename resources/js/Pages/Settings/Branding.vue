@@ -27,16 +27,16 @@ const submit = () => form.post('/settings/branding', { preserveScroll: true, for
             <Input v-model="form.name" label="Workspace name" :error="form.errors.name" />
 
             <div>
-                <label class="mb-1.5 block text-sm font-medium text-gray-700">Brand color</label>
+                <label class="mb-1.5 block text-sm font-medium text-ink-soft">Brand color</label>
                 <div class="flex items-center gap-3">
-                    <input v-model="form.brand_color" type="color" class="h-10 w-14 rounded border border-gray-300" @input="preview" />
+                    <input v-model="form.brand_color" type="color" class="h-10 w-14 rounded border border-hairline" @input="preview" />
                     <Input v-model="form.brand_color" class="flex-1" :error="form.errors.brand_color" @update:model-value="preview" />
                 </div>
             </div>
 
             <div>
-                <label class="mb-1.5 block text-sm font-medium text-gray-700">Logo</label>
-                <input type="file" accept="image/*" class="text-sm" @input="form.logo = $event.target.files[0]" />
+                <label class="mb-1.5 block text-sm font-medium text-ink-soft">Logo</label>
+                <input type="file" accept="image/*" class="w-full text-sm text-muted file:mr-3 file:rounded-lg file:bg-sunken file:px-3 file:py-2 file:text-ink" @input="form.logo = $event.target.files[0]" />
                 <p v-if="form.errors.logo" class="mt-1 text-xs text-red-600">{{ form.errors.logo }}</p>
             </div>
 
@@ -45,7 +45,7 @@ const submit = () => form.post('/settings/branding', { preserveScroll: true, for
                 Enable AI features (Gemini) for this workspace
             </label>
 
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
                 <Button type="submit" :loading="form.processing">Save settings</Button>
                 <span class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white" :style="{ background: form.brand_color }">
                     Live preview

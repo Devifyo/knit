@@ -15,7 +15,7 @@ const stepLabel = { wait: 'Wait', send_email: 'Email', create_task: 'Task', cond
 <template>
     <Head title="Workflows" />
     <div class="space-y-5">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-xl font-semibold tracking-[-0.02em] text-ink">Workflows</h1>
                 <p class="mt-1 text-sm text-muted">Automate follow-ups, tasks and notifications</p>

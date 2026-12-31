@@ -24,6 +24,10 @@ class CampaignController extends Controller
             'id' => $c->id,
             'name' => $c->name,
             'status' => $c->status,
+            'audience' => $c->audience,
+            'subject' => $c->subject,
+            'ab' => $c->isAbTest(),
+            'updated_at' => $c->updated_at?->toFormattedDateString(),
             'sent' => $c->recipients_count,
             'opens' => (int) $c->getAttribute('opens'),
             'clicks' => (int) $c->getAttribute('clicks'),
@@ -52,6 +56,9 @@ class CampaignController extends Controller
         return Inertia::render('Campaigns/Show', [
             'campaign' => [
                 'id' => $campaign->id, 'name' => $campaign->name, 'subject' => $campaign->subject,
+                'body' => $campaign->body,
+                'cta_label' => $campaign->cta_label,
+                'cta_url' => $campaign->cta_url,
                 'status' => $campaign->status, 'audience' => $campaign->audience, 'ab' => $campaign->isAbTest(),
             ],
             'stats' => [

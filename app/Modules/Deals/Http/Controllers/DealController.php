@@ -121,11 +121,14 @@ class DealController extends Controller
                 $columns[] = [
                     'id' => $stage->id,
                     'title' => $stage->name,
+                    'type' => $stage->type,
                     'probability' => $stage->probability,
                     'cards' => $deals->where('stage_id', $stage->id)->values()->map(fn (Deal $d) => [
                         'id' => $d->id,
                         'title' => $d->name,
                         'amount' => $d->formattedAmount(),
+                        'amount_minor' => $d->amount,
+                        'currency' => $d->currency,
                         'company' => $d->company?->name,
                         'contact' => $d->contact?->name,
                         'owner' => $d->owner?->name,

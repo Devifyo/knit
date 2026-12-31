@@ -23,7 +23,7 @@ const submit = () => form.post('/accounts', { preserveScroll: true, onSuccess: (
 <template>
     <Head title="Accounts" />
     <div class="space-y-5">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-xl font-semibold tracking-[-0.02em] text-ink">Accounts</h1>
                 <p class="mt-1 text-sm text-muted">Enterprise relationships, health and renewals</p>
@@ -31,7 +31,8 @@ const submit = () => form.post('/accounts', { preserveScroll: true, onSuccess: (
             <Button v-if="can('accounts.manage')" @click="open = true">New account</Button>
         </div>
 
-        <DataTable :columns="columns" :rows="accounts" empty-title="No accounts yet" empty-description="Wrap a key company as an account to track its health and renewal.">
+        <DataTable :columns="columns" :rows="accounts" empty-title="No accounts yet" empty-description="Choose a company to track its health and renewal date.">
+            <template v-if="can('accounts.manage')" #empty><Button @click="open=true">Create account</Button></template>
             <template #cell:health_score="{ value }">
                 <span class="nums" :class="value >= 70 ? 'text-positive' : value >= 40 ? 'text-warning' : 'text-critical'">{{ value }}</span>
             </template>

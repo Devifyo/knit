@@ -12,7 +12,7 @@ defineProps({ project: Object, columns: Array });
     <div class="space-y-5">
         <Link href="/portal/projects" class="text-xs text-muted hover:text-ink">← All projects</Link>
 
-        <div class="flex items-start justify-between gap-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <h1 class="text-lg font-semibold tracking-[-0.02em] text-ink">{{ project.name }}</h1>
                 <p v-if="project.description" class="mt-0.5 text-sm text-muted">{{ project.description }}</p>

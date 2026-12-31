@@ -19,7 +19,7 @@ const exportUrl = (fmt) => '/reports/export/' + fmt + '?' + new URLSearchParams(
 const numericHeaders = ['Amount', 'Score', 'Health', 'Contacts', 'Recipients'];
 const columns = (headers) => headers.map((h, i) => ({ key: String(i), label: h, align: numericHeaders.includes(h) ? 'right' : 'left' }));
 const tableRows = (rows) => rows.map((r, ri) => ({ id: ri, ...Object.fromEntries(r.map((c, i) => [String(i), c])) }));
-const selStyle = 'h-9 w-full rounded-[var(--radius-control)] bg-surface px-3 text-sm text-ink ring-1 ring-inset ring-hairline focus:outline-none focus:ring-2 focus:ring-[var(--brand)]';
+const selStyle = 'h-10 min-w-0 w-full rounded-[var(--radius-control)] bg-surface px-3 text-sm text-ink ring-1 ring-inset ring-hairline focus:outline-none focus:ring-2 focus:ring-[var(--brand)]';
 const statusOpts = {
     deals: ['', 'open', 'won', 'lost'],
     leads: ['', 'new', 'working', 'qualified', 'unqualified'],
@@ -35,20 +35,20 @@ const ownerEntities = ['deals', 'leads', 'contacts', 'companies', 'tickets'];
 <template>
     <Head title="Reports" />
     <div class="space-y-5">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-xl font-semibold tracking-[-0.02em] text-ink">Reports</h1>
                 <p class="mt-1 text-sm text-muted">Filter by owner and date, then export</p>
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
                 <Button variant="secondary" :href="exportUrl('csv')">CSV</Button>
                 <Button variant="secondary" :href="exportUrl('xlsx')">Excel</Button>
                 <Button variant="secondary" :href="exportUrl('pdf')">PDF</Button>
             </div>
         </div>
 
-        <Card>
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <Card title="Report filters">
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
                 <div>
                     <label class="mb-1.5 block text-xs font-medium text-muted">Report</label>
                     <select v-model="f.entity" :class="selStyle" @change="f.status = ''">
@@ -77,16 +77,19 @@ const ownerEntities = ['deals', 'leads', 'contacts', 'companies', 'tickets'];
                     <input v-model="f.to" type="date" :class="selStyle" />
                 </div>
             </div>
-            <div class="mt-4"><Button @click="apply">Run report</Button></div>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+                <Button @click="apply">Run report</Button>
+                <Button variant="ghost" @click="router.get('/reports')">Reset filters</Button>
+            </div>
         </Card>
 
-        <div class="flex flex-wrap gap-3">
+        <div v-if="Object.keys(report.summary).length" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Card v-for="(value, label) in report.summary" :key="label" class="flex-1">
                 <p class="text-xs font-medium text-muted">{{ label }}</p>
                 <p class="mt-1 text-xl font-semibold tracking-[-0.02em] text-ink nums">{{ value }}</p>
             </Card>
         </div>
 
-        <DataTable :columns="columns(report.headers)" :rows="tableRows(report.rows)" :empty-title="`No ${f.entity} match these filters`" />
+        <DataTable :columns="columns(report.headers)" :rows="tableRows(report.rows)" empty-description="Try a wider date range or clear the filters." :empty-title="`No ${f.entity} match these filters`" />
     </div>
 </template>

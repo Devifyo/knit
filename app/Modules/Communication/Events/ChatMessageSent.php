@@ -37,6 +37,7 @@ class ChatMessageSent implements ShouldBroadcast
             'id' => $this->message->id,
             'body' => $this->message->body,
             'author' => $this->author,
+            'at' => $this->message->created_at?->diffForHumans(),
             'user_id' => $this->message->user_id,
         ];
     }

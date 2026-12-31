@@ -28,7 +28,7 @@ const healthColor = (n) => (n >= 70 ? 'bg-positive' : n >= 40 ? 'bg-warning' : '
 <template>
     <Head title="Companies" />
     <div class="space-y-5">
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-xl font-semibold tracking-[-0.02em] text-ink">Companies</h1>
                 <p class="mt-1 text-sm text-muted">{{ companies.length }} organizations</p>
@@ -37,7 +37,8 @@ const healthColor = (n) => (n >= 70 ? 'bg-positive' : n >= 40 ? 'bg-warning' : '
         </div>
         <div class="max-w-xs"><Input v-model="search" placeholder="Search companies…" /></div>
 
-        <DataTable :columns="columns" :rows="companies" empty-title="No companies yet">
+        <DataTable :columns="columns" :rows="companies" :empty-title="search ? 'No matches' : 'No companies yet'" :empty-description="search ? 'Try another company name.' : 'Add a company to connect its people, accounts and deals.'">
+            <template v-if="!search && can('companies.manage')" #empty><Button @click="open=true">Add a company</Button></template>
             <template #cell:health_score="{ value }">
                 <div class="flex items-center justify-end gap-2">
                     <div class="h-1.5 w-16 overflow-hidden rounded-full bg-sunken">

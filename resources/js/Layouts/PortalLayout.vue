@@ -45,23 +45,22 @@ const stopImpersonating = () => router.post('/portal/stop-impersonating');
             <button class="ml-1 rounded-md bg-white/20 px-2 py-0.5 font-semibold hover:bg-white/30" @click="stopImpersonating">Exit impersonation</button>
         </div>
 
-        <header class="border-b border-hairline bg-surface">
-            <div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
-                <div class="flex items-center gap-2.5">
-                    <img v-if="branding.logo" :src="branding.logo" alt="" class="size-7 rounded-lg object-cover ring-1 ring-hairline" />
-                    <span v-else class="grid size-7 place-items-center rounded-lg text-xs font-bold text-white" :style="{ background: 'var(--brand)' }">{{ workspace[0] }}</span>
-                    <span class="text-sm font-semibold tracking-[-0.01em] text-ink">{{ workspace }}</span>
-                </div>
-                <div class="flex items-center gap-1">
-                    <Link v-for="n in nav" :key="n.href" :href="n.href" :class="['rounded-[var(--radius-control)] px-3 py-1.5 text-[13px] font-medium transition-colors', isActive(n.href) ? 'brand-wash text-[var(--brand)]' : 'text-ink-soft hover:bg-sunken']">{{ n.label }}</Link>
-                    <button class="ml-1 rounded-[var(--radius-control)] px-3 py-1.5 text-[13px] font-medium text-muted hover:bg-sunken hover:text-ink" @click="logout">Sign out</button>
-                </div>
+        <header class="bg-[#102f29] text-white">
+            <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-8">
+                <Link href="/portal" class="flex min-w-0 items-center gap-3">
+                    <img v-if="branding.logo" :src="branding.logo" alt="" class="size-10 rounded-xl object-cover" />
+                    <span v-else class="grid size-10 shrink-0 place-items-center rounded-xl bg-brand text-lg font-semibold">{{ workspace[0] }}</span>
+                    <span class="truncate text-xl font-semibold tracking-tight">{{ workspace }}</span>
+                </Link>
+                <button class="shrink-0 rounded-lg border border-white/30 px-4 py-2 text-sm hover:bg-white/10" @click="logout">Sign out</button>
             </div>
         </header>
-
-        <main class="mx-auto max-w-5xl px-4 py-7 sm:px-6">
-            <slot />
-        </main>
+        <div class="mx-auto grid max-w-6xl items-start gap-6 px-4 py-6 sm:px-8 md:grid-cols-[180px_1fr] md:gap-9 md:py-10">
+            <nav class="grid grid-cols-3 gap-1 rounded-2xl border border-hairline bg-surface p-2 shadow-e1 md:grid-cols-1">
+                <Link v-for="n in nav" :key="n.href" :href="n.href" :class="['rounded-xl px-2 py-3 text-center text-[13px] font-medium md:px-4 md:text-left md:text-sm', isActive(n.href) ? 'brand-wash text-[var(--brand)]' : 'text-ink-soft hover:bg-sunken']">{{ n.label }}</Link>
+            </nav>
+            <main class="min-w-0"><slot /></main>
+        </div>
 
         <footer class="pb-8 text-center text-xs text-faint">
             <span v-if="contact">Signed in as {{ contact.email }} · </span>Powered by Knit

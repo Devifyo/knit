@@ -1,4 +1,6 @@
 <script setup>
+import { MagnifyingGlassIcon, Bars3Icon, XMarkIcon, ChevronUpDownIcon, Squares2X2Icon, ChartBarIcon, BriefcaseIcon, ChatBubbleLeftRightIcon, LifebuoyIcon, MegaphoneIcon, UserGroupIcon, BoltIcon, CubeIcon } from '@heroicons/vue/24/outline';
+import KnitLogo from '@/Components/marketing/KnitLogo.vue';
 import { computed, onMounted, onBeforeUnmount, nextTick, ref, watch, h } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { Avatar, Toast, CommandPalette, Dropdown, DropdownItem } from '@/Components/ui';
@@ -42,109 +44,77 @@ onMounted(() => {
 // Minimal stroke icons (no emoji per design system).
 const icon = (d) => () => h('svg', { viewBox: '0 0 24 24', fill: 'none', class: 'size-[18px]', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, [h('path', { d })]);
 const icons = {
-    dashboard: icon('M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6v-9h-6v9zm0-16v5h6V4h-6z'),
-    contacts: icon('M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21v-1a6 6 0 0112 0v1'),
-    companies: icon('M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01'),
-    leads: icon('M13 2L3 14h7l-1 8 10-12h-7l1-8z'),
-    deals: icon('M3 7h18M3 7l2 13h14l2-13M9 11v5M15 11v5'),
-    accounts: icon('M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z'),
-    quotes: icon('M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zM14 2v6h6M8 13h8M8 17h8'),
-    tasks: icon('M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11'),
-    workflows: icon('M6 3v12M6 21a3 3 0 100-6 3 3 0 000 6zM6 3a3 3 0 100 0M18 9a3 3 0 100-6 3 3 0 000 6zm0 0a9 9 0 01-9 9'),
-    inbox: icon('M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z'),
-    chat: icon('M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z'),
-    tickets: icon('M3 9a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4V9zM13 7v10'),
-    kb: icon('M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 006.5 22H20V2H6.5A2.5 2.5 0 004 4.5v15z'),
-    campaigns: icon('M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'),
-    forms: icon('M9 4H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-3M9 14h6M9 17h6M9 4a2 2 0 002 2h2a2 2 0 002-2'),
-    reports: icon('M3 3v18h18M7 13l3-3 3 3 5-6'),
-    projects: icon('M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z'),
-    feed: icon('M4 4h16M4 9h10M4 14h16M4 19h10'),
-    billing: icon('M2 7h20M2 7v10a2 2 0 002 2h16a2 2 0 002-2V7M2 7l2-3h16l2 3M6 15h4'),
-    developer: icon('M8 9l-3 3 3 3M16 9l3 3-3 3M13 5l-2 14'),
-    security: icon('M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4zM9 12l2 2 4-4'),
-    audit: icon('M9 12h6M9 16h6M9 8h2M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zM14 2v6h6'),
-    modules: icon('M12 2l9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 17l9 5 9-5'),
-    home: icon('M3 11l9-8 9 8M5 9v11a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9'),
-    people: icon('M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M11 7a4 4 0 11-8 0 4 4 0 018 0zM21 21v-2a4 4 0 00-3-3.87'),
-    edu: icon('M22 10L12 5 2 10l10 5 10-5zM6 12v5c0 1 2.7 2 6 2s6-1 6-2v-5'),
-    health: icon('M12 21s-8-4.5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 6.5-8 11-8 11zM12 8v4M10 10h4'),
-    members: icon('M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M11 7a4 4 0 11-8 0 4 4 0 018 0zM21 21v-2a4 4 0 00-3-3.87'),
     help: icon('M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a2.9 2.9 0 015.6 1c0 1.9-2.9 2.5-2.9 2.5M12 17h.01'),
-    mail: icon('M4 6h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1zM3.5 7l8.5 6 8.5-6'),
     settings: icon('M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-2.82 1.17V21a2 2 0 11-4 0v-.09A1.65 1.65 0 007 19.4l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 9H4.5a2 2 0 110-4h.09A1.65 1.65 0 006 4.6l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 0011 2.6V2.5a2 2 0 014 0v.09c0 .67.39 1.27 1 1.51.34.14.72.06 1-.2l.06-.06a2 2 0 112.83 2.83l-.06.06c-.26.28-.34.66-.2 1V9c.24.61.84 1 1.51 1h.09a2 2 0 010 4h-.09c-.67 0-1.27.39-1.51 1z'),
 };
 
-// Primary navigation. The first (label-less) section is always pinned; the rest
-// are collapsible. Admin/workspace pages live in the account menu, not here.
+// Keep all destinations in the command palette, including collapsed groups.
 const baseSections = [
     { items: [
-        { label: 'Dashboard', href: '/dashboard', icon: 'dashboard' },
-        { label: 'Reports', href: '/reports', icon: 'reports' },
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Reports', href: '/reports' },
     ] },
     { label: 'Sales', items: [
-        { label: 'Contacts', href: '/contacts', icon: 'contacts' },
-        { label: 'Companies', href: '/companies', icon: 'companies' },
-        { label: 'Leads', href: '/leads', icon: 'leads' },
-        { label: 'Deals', href: '/deals', icon: 'deals' },
-        { label: 'Quotes', href: '/quotes', icon: 'quotes' },
-        { label: 'Accounts', href: '/accounts', icon: 'accounts' },
+        { label: 'Contacts', href: '/contacts' },
+        { label: 'Companies', href: '/companies' },
+        { label: 'Leads', href: '/leads' },
+        { label: 'Deals', href: '/deals' },
+        { label: 'Quotes', href: '/quotes' },
+        { label: 'Accounts', href: '/accounts' },
     ] },
     { label: 'Communicate', items: [
-        { label: 'Inbox', href: '/inbox', icon: 'inbox' },
-        { label: 'Team chat', href: '/chat', icon: 'chat' },
+        { label: 'Inbox', href: '/inbox' },
+        { label: 'Team chat', href: '/chat' },
     ] },
     { label: 'Support', items: [
-        { label: 'Tickets', href: '/tickets', icon: 'tickets' },
-        { label: 'Knowledge base', href: '/kb', icon: 'kb' },
+        { label: 'Tickets', href: '/tickets' },
+        { label: 'Knowledge base', href: '/kb' },
     ] },
     { label: 'Marketing', items: [
-        { label: 'Campaigns', href: '/campaigns', icon: 'campaigns' },
-        { label: 'Forms', href: '/forms', icon: 'forms' },
+        { label: 'Campaigns', href: '/campaigns' },
+        { label: 'Forms', href: '/forms' },
     ] },
     { label: 'Collaborate', items: [
-        { label: 'Projects', href: '/projects', icon: 'projects' },
-        { label: 'Activity feed', href: '/feed', icon: 'feed' },
+        { label: 'Projects', href: '/projects' },
+        { label: 'Activity feed', href: '/feed' },
     ] },
     { label: 'Automate', items: [
-        { label: 'Tasks', href: '/tasks', icon: 'tasks' },
-        { label: 'Workflows', href: '/workflows', icon: 'workflows' },
+        { label: 'Tasks', href: '/tasks' },
+        { label: 'Workflows', href: '/workflows' },
     ] },
     { items: [
-        { label: 'User guide', href: '/guide', icon: 'help' },
+        { label: 'User guide', href: '/guide' },
     ] },
 ];
 
 // Workspace / admin — surfaced in the account menu and ⌘K, not the main nav.
 const workspaceLinks = [
-    { label: 'Settings', href: '/settings/branding', icon: 'settings' },
-    { label: 'Email', href: '/settings/email', icon: 'mail' },
-    { label: 'Members', href: '/members', icon: 'members' },
-    { label: 'Billing', href: '/settings/billing', icon: 'billing' },
-    { label: 'Security', href: '/settings/security', icon: 'security' },
-    { label: 'Audit log', href: '/settings/audit', icon: 'audit' },
-    { label: 'Developer', href: '/settings/webhooks', icon: 'developer' },
-    { label: 'Modules', href: '/settings/modules', icon: 'modules' },
+    { label: 'Settings', href: '/settings/branding' },
+    { label: 'Email', href: '/settings/email' },
+    { label: 'Members', href: '/members' },
+    { label: 'Billing', href: '/settings/billing' },
+    { label: 'Security', href: '/settings/security' },
+    { label: 'Audit log', href: '/settings/audit' },
+    { label: 'Developer', href: '/settings/webhooks' },
+    { label: 'Modules', href: '/settings/modules' },
 ];
 
 // Inject a dynamic "Industry" section for the tenant's enabled modules.
 const sections = computed(() => {
     const entries = page.props.industryNav ?? [];
     if (!entries.length) return baseSections;
-    return [...baseSections, { label: 'Industry', items: entries.map((e) => ({ label: e.label, href: e.href, icon: e.icon })) }];
+    return [...baseSections, { label: 'Industry', items: entries.map((e) => ({ label: e.label, href: e.href })) }];
 });
 
-const isActive = (href) => page.url === href || (href !== '/dashboard' && page.url.startsWith(href));
-const sectionHasActive = (section) => section.items.some((i) => isActive(i.href));
-
-// Collapsible sections — state persisted; a section with the active route always shows.
-const collapsed = ref({});
-onMounted(() => { try { collapsed.value = JSON.parse(localStorage.getItem('knit-nav-collapsed') || '{}'); } catch { collapsed.value = {}; } });
-const toggleSection = (label) => {
-    collapsed.value = { ...collapsed.value, [label]: !collapsed.value[label] };
-    localStorage.setItem('knit-nav-collapsed', JSON.stringify(collapsed.value));
+const isActive = (href) => page.url.split('?')[0] === href || page.url.startsWith(href + '/');
+const groupIcons = {
+    Sales: BriefcaseIcon, Communicate: ChatBubbleLeftRightIcon, Support: LifebuoyIcon,
+    Marketing: MegaphoneIcon, Collaborate: UserGroupIcon, Automate: BoltIcon, Industry: CubeIcon,
 };
-const sectionOpen = (section) => !section.label || !collapsed.value[section.label] || sectionHasActive(section);
+const groups = computed(() => sections.value.filter(section => section.label));
+const currentGroup = computed(() => groups.value.find(g => g.items.some(item => isActive(item.href))));
+const expanded = ref(currentGroup.value?.label || 'Sales');
+watch(currentGroup, group => { if (group) expanded.value = group.label; });
 
 const commands = computed(() => [
     ...sections.value.flatMap((s) => s.items),
@@ -199,101 +169,90 @@ const dismissGuideHint = () => {
     stopTrackingGuideHint();
 };
 
+let guideTimer;
 onMounted(() => {
     if (!user.value || page.url.startsWith('/guide')) return;
     try { if (localStorage.getItem(guideHintKey.value) === '1') return; } catch { return; }
-    nextTick(() => setTimeout(() => {
+    guideTimer = setTimeout(() => {
         const el = document.querySelector('[data-nav="/guide"]');
         if (!el) return;
-        el.scrollIntoView({ block: 'nearest' }); // ensure the link is visible before pointing at it
+        if (!window.matchMedia('(min-width:1024px)').matches) return;
         guideHint.value = true;
         nextTick(positionGuideHint); // measure the rendered card, then place it
         window.addEventListener('resize', positionGuideHint);
         window.addEventListener('scroll', positionGuideHint, true); // follow nav/page scroll
-    }, 650));
+    }, 650);
 });
 
 // Close the mobile drawer on navigation; visiting the guide dismisses the hint.
 watch(() => page.url, (url) => { mobileNav.value = false; if (url.startsWith('/guide')) dismissGuideHint(); });
-onBeforeUnmount(stopTrackingGuideHint);
+onBeforeUnmount(() => { clearTimeout(guideTimer); stopTrackingGuideHint(); });
 </script>
 
 <template>
-    <div class="flex min-h-[100dvh] bg-canvas">
+    <div class="workspace flex min-h-dvh bg-canvas" @keydown.esc="mobileNav = false">
         <!-- Mobile drawer backdrop -->
         <Transition enter-active-class="transition-opacity duration-200" leave-active-class="transition-opacity duration-200" enter-from-class="opacity-0" leave-to-class="opacity-0">
             <div v-if="mobileNav" class="fixed inset-0 z-40 bg-gray-900/40 backdrop-blur-sm lg:hidden" @click="mobileNav = false" />
         </Transition>
 
-        <!-- Sidebar — static column on lg, slide-in drawer below it -->
-        <aside
-            class="fixed inset-y-0 left-0 z-50 flex w-[256px] shrink-0 flex-col border-r border-hairline bg-surface transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:h-[100dvh] lg:translate-x-0"
-            :class="mobileNav ? 'translate-x-0' : '-translate-x-full'"
-        >
-            <!-- Workspace identity -->
-            <div class="flex h-[60px] items-center gap-2.5 px-4">
-                <img v-if="branding.logo" :src="branding.logo" alt="" class="size-8 rounded-lg object-cover ring-1 ring-hairline" />
-                <span v-else class="grid size-8 place-items-center rounded-lg text-sm font-bold text-white shadow-e1" :style="{ background: 'var(--brand)' }">{{ (branding.name || 'K')[0] }}</span>
-                <span class="truncate text-[15px] font-semibold tracking-[-0.01em] text-ink">{{ branding.name || 'Knit' }}</span>
+        <aside :class="mobileNav ? 'translate-x-0' : '-translate-x-full'"
+            class="fixed inset-y-0 left-0 z-50 flex h-dvh w-[248px] shrink-0 flex-col side-panel transition-transform lg:transition-none lg:sticky lg:top-0 lg:z-auto lg:translate-x-0">
+            <div class="flex h-[76px] shrink-0 items-center justify-between px-6">
+                <Link href="/dashboard" class="flex min-w-0 items-center gap-3 text-white">
+                    <img v-if="branding.logo" :src="branding.logo" alt="" class="size-9 rounded-xl object-cover" />
+                    <KnitLogo v-if="!branding.logo && (!branding.name || branding.name === 'Knit')" class="text-[28px]" />
+                    <span v-else class="truncate text-xl font-semibold tracking-tight">{{ branding.name || 'Knit' }}</span>
+                </Link>
+                <button class="p-2 lg:hidden" aria-label="Close menu" @click="mobileNav=false"><XMarkIcon class="size-5"/></button>
             </div>
-
-            <!-- Search -->
-            <div class="px-3 pb-2">
-                <button
-                    class="flex w-full items-center gap-2 rounded-[var(--radius-control)] bg-sunken px-2.5 py-2 text-[13px] text-muted ring-1 ring-inset ring-transparent transition-colors hover:ring-hairline"
-                    @click="openSearch"
-                >
-                    <svg viewBox="0 0 24 24" fill="none" class="size-[18px]" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" stroke-linecap="round" /></svg>
-                    <span class="flex-1 text-left">Search…</span>
-                    <kbd class="rounded border border-hairline bg-surface px-1.5 py-0.5 text-[10px] font-sans text-faint">⌘K</kbd>
-                </button>
-            </div>
-
-            <!-- Navigation -->
-            <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-1">
-                <div v-for="(section, si) in sections" :key="si" :class="section.label ? 'pt-2' : ''">
-                    <button
-                        v-if="section.label"
-                        class="group flex w-full items-center justify-between rounded-[var(--radius-control)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-faint transition-colors hover:text-muted"
-                        @click="toggleSection(section.label)"
-                    >
-                        {{ section.label }}
-                        <component :is="chevron" :class="['size-3.5 opacity-0 transition-transform group-hover:opacity-100', sectionOpen(section) ? '' : '-rotate-90']" />
+            <nav class="min-h-0 flex-1 overflow-y-auto px-4 py-2" aria-label="Workspace">
+                <Link v-for="item in baseSections[0].items" :key="item.href" :href="item.href" class="nav-row" :aria-current="isActive(item.href) ? 'page' : undefined">
+                    <component :is="item.href==='/dashboard' ? Squares2X2Icon : ChartBarIcon" class="size-5"/>{{ item.label }}
+                </Link>
+                <p class="mb-3 mt-6 border-t border-white/15 px-3 pt-6 text-[10px] font-semibold tracking-[.18em] text-white/65">WORKSPACE</p>
+                <div v-for="group in groups" :key="group.label">
+                    <button class="nav-row" :aria-expanded="expanded === group.label" @click="expanded = expanded === group.label ? null : group.label">
+                        <component :is="groupIcons[group.label]" class="size-5" />{{ group.label }}
+                        <component :is="chevron" class="ml-auto size-4 transition-transform" :class="expanded === group.label ? 'rotate-180' : ''"/>
                     </button>
-                    <div v-show="sectionOpen(section)" class="mt-0.5 space-y-0.5">
-                        <Link
-                            v-for="item in section.items"
-                            :key="item.label"
-                            :href="item.href"
-                            :data-nav="item.href"
-                            :class="[
-                                'group relative flex items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 py-[7px] text-[13px] font-medium transition-colors',
-                                isActive(item.href) ? 'brand-wash text-[var(--brand)]' : 'text-ink-soft hover:bg-sunken',
-                                guideHint && item.href === '/guide' ? 'guide-hint-target text-[var(--brand)]' : '',
-                            ]"
-                        >
-                            <span v-if="isActive(item.href)" class="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r bg-[var(--brand)]" />
-                            <component :is="icons[item.icon]" :class="['size-[18px] shrink-0', isActive(item.href) ? 'text-[var(--brand)]' : 'text-faint group-hover:text-muted']" />
-                            <span class="truncate">{{ item.label }}</span>
-                        </Link>
+                    <div v-if="expanded === group.label" class="mb-2 ml-[22px] border-l border-white/20 pl-3">
+                        <Link v-for="item in group.items" :key="item.href" :href="item.href" class="nav-row sub" :aria-current="isActive(item.href) ? 'page' : undefined">{{ item.label }}</Link>
                     </div>
                 </div>
             </nav>
+            <div class="border-t border-white/10 px-4 py-3">
+                <Link href="/settings/branding" class="nav-row"><component :is="icons.settings"/> Settings</Link>
+                <Link href="/guide" data-nav="/guide" class="nav-row" :class="{'guide-hint-target':guideHint}"><component :is="icons.help"/> User guide</Link>
+            </div>
+        </aside>
 
-            <!-- Account menu -->
-            <div class="border-t border-hairline-soft p-2">
-                <Dropdown v-if="user" align="left" up class="block w-full">
+        <div class="flex min-w-0 flex-1 flex-col">
+            <header class="relative z-20 flex h-[72px] items-center gap-3 border-b border-hairline bg-surface px-4 sm:px-7">
+                <button class="p-2 lg:hidden" aria-label="Open navigation menu" @click="mobileNav=true"><Bars3Icon class="size-6"/></button>
+                <slot name="header">
+                    <div class="hidden items-center gap-3 text-sm font-medium xl:flex">
+                        <span class="text-muted">{{ currentGroup?.label || 'Workspace' }}</span>
+                        <span class="text-faint">/</span>{{ $page.props.title || commands.find(item => isActive(item.href))?.label }}
+                    </div>
+                </slot>
+                <button @click="openSearch" class="ml-auto flex min-w-0 items-center gap-2 rounded-xl border border-hairline bg-canvas px-3 py-2.5 text-sm text-muted hover:border-faint sm:w-72">
+                    <MagnifyingGlassIcon class="size-4 shrink-0"/><span class="truncate">Search<span class="hidden sm:inline"> workspace</span></span>
+                    <kbd class="ml-auto hidden rounded-md border border-hairline bg-surface px-1.5 text-xs sm:block">⌘ K</kbd>
+                </button>
+                <button class="rounded-xl p-3 hover:bg-sunken" aria-label="Toggle dark mode" @click="toggleTheme"><component :is="isDark ? sun : moon" /></button>
+                <Dropdown v-if="user" class="shrink-0">
                     <template #trigger>
-                        <button class="flex w-full items-center gap-2.5 rounded-[var(--radius-control)] px-2 py-1.5 text-left transition-colors hover:bg-sunken">
+                        <button aria-label="Account menu" class="flex w-full items-center gap-2.5 rounded-[var(--radius-control)] px-2 py-1.5 text-left transition-colors hover:bg-sunken">
                             <div class="relative shrink-0">
                                 <Avatar :name="user.name" />
                                 <span v-if="mailNeedsSetup" class="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-critical ring-2 ring-surface" title="Set up email sending" />
                             </div>
-                            <div class="min-w-0 flex-1">
+                            <div class="hidden min-w-0 max-w-40 md:block">
                                 <p class="truncate text-[13px] font-medium text-ink">{{ user.name }}</p>
                                 <p class="truncate text-[11px] text-muted">{{ user.email }}</p>
                             </div>
-                            <component :is="chevron" class="size-4 shrink-0 -rotate-90 text-faint" />
+                            <ChevronUpDownIcon class="hidden size-4 text-muted md:block" />
                         </button>
                     </template>
                     <p class="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-faint">Workspace</p>
@@ -306,44 +265,9 @@ onBeforeUnmount(stopTrackingGuideHint);
                     <div class="my-1 border-t border-hairline-soft" />
                     <DropdownItem as="button" @click="logout">Sign out</DropdownItem>
                 </Dropdown>
-            </div>
-        </aside>
-
-        <!-- Main -->
-        <div class="flex min-w-0 flex-1 flex-col">
-            <header class="flex h-[60px] items-center justify-between gap-4 border-b border-hairline bg-surface/80 px-4 backdrop-blur lg:px-6">
-                <div class="flex min-w-0 items-center gap-2.5">
-                    <button
-                        class="grid size-8 shrink-0 place-items-center rounded-[var(--radius-control)] text-faint transition-colors hover:bg-sunken hover:text-ink-soft lg:hidden"
-                        title="Open menu"
-                        aria-label="Open navigation menu"
-                        @click="mobileNav = true"
-                    >
-                        <svg viewBox="0 0 24 24" fill="none" class="size-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-                    </button>
-                    <slot name="header">
-                        <h1 class="truncate text-sm font-semibold tracking-[-0.01em] text-ink">{{ $page.props.title ?? '' }}</h1>
-                    </slot>
-                </div>
-                <div class="flex items-center gap-1">
-                    <button
-                        class="grid size-8 place-items-center rounded-[var(--radius-control)] text-faint transition-colors hover:bg-sunken hover:text-ink-soft lg:hidden"
-                        title="Search"
-                        @click="openSearch"
-                    >
-                        <svg viewBox="0 0 24 24" fill="none" class="size-[18px]" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" stroke-linecap="round" /></svg>
-                    </button>
-                    <button
-                        class="grid size-8 place-items-center rounded-[var(--radius-control)] text-faint transition-colors hover:bg-sunken hover:text-ink-soft"
-                        :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
-                        @click="toggleTheme"
-                    >
-                        <component :is="isDark ? sun : moon" />
-                    </button>
-                </div>
             </header>
             <main class="flex-1 overflow-y-auto">
-                <div class="mx-auto max-w-[1400px] px-6 py-6 lg:px-8">
+                <div class="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-9 lg:py-9">
                     <slot />
                 </div>
             </main>
@@ -386,6 +310,20 @@ onBeforeUnmount(stopTrackingGuideHint);
 </template>
 
 <style scoped>
+.side-panel {
+    background:color-mix(in srgb, var(--brand) 23%, #0e1920);
+    color: #dce4ea;
+}
+.side-panel nav {scrollbar-width:thin; scrollbar-color:#ffffff30 transparent}
+.nav-row {
+    display:flex; align-items:center; gap:12px; padding:0 12px; width:100%; min-height:44px;
+    font-size:14px; font-weight:500; border-radius:10px; transition:background .18s;
+}
+.nav-row:hover, .nav-row[aria-expanded=true] { background:#ffffff0e; color:white }
+.nav-row.sub { min-height:36px; font-size:13px; margin-top:3px }
+.nav-row[aria-current] { background:color-mix(in srgb,var(--brand) 18%,white); color:#15202a }
+.workspace main :deep(h1.text-xl) { font-size:clamp(24px,2.2vw,32px); line-height:1.2; letter-spacing:-.04em }
+
 /* Coachmark target — a gentle brand ring that breathes to draw the eye. */
 .guide-hint-target {
     animation: guide-hint-pulse 1.8s ease-in-out infinite;
